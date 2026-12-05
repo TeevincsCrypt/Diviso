@@ -4,10 +4,10 @@ FORK_CHAIN ?= 440050
 FORK_PORT  ?= 8555
 LINT_SRC   := src/DivisoDistributor.sol src/DivisoScheduler.sol src/lib src/erc8004/RegistryBootstrap.sol src/erc8004/ERC8004RegistryDeployer.sol
 
-.PHONY: help build test test-fork gas lint fmt slither check anvil fork
+.PHONY: help build test test-fork gas lint fmt slither check anvil fork gen app-check scripts-check e2e keeper-dry
 
 help: ## List commands
-	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
 
 build: ## Compile contracts and check they are Shanghai-safe
 	cd contracts && forge build --sizes
@@ -36,3 +36,19 @@ anvil: ## Empty local chain (31337) with Aevum's EVM rules
 
 fork: ## Local copy of Aevum testnet on 127.0.0.1:8555 (chain 440050)
 	anvil --fork-url $(AEVUM_RPC) --hardfork shanghai --chain-id $(FORK_CHAIN) --port $(FORK_PORT)
+
+gen: ## Rebuild contracts and regenerate the ABIs/bytecode used by the app and scripts
+	cd contracts && forge build
+	cd app && pnpm gen:contracts
+
+app-check: ## App: lint, typecheck, unit tests, production build
+	cd app && pnpm lint && pnpm typecheck && pnpm test && pnpm build
+
+scripts-check: ## Keeper + verifier: unit tests and typecheck
+	cd scripts && bun test && bunx tsc --noEmit
+
+e2e: ## Browser E2E on a local Aevum fork (start `make fork` in another terminal first)
+	cd app && pnpm e2e:fund && pnpm e2e
+
+keeper-dry: ## Keeper dry run against Aevum testnet (needs DIVISO_SCHEDULER_ADDRESS; sends nothing)
+	cd scripts && DRY_RUN=1 bun keeper.ts

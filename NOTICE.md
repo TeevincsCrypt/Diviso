@@ -21,4 +21,21 @@ Based on Aevum Starter Kit (MIT, PQA Labs).
 | OpenZeppelin Contracts | v5.4.0 | MIT |
 | OpenZeppelin Contracts Upgradeable | v5.4.0 | MIT |
 
-JavaScript dependencies are listed with their licenses once the web app and scripts are added (Phase 2).
+## JavaScript dependencies (installed by pnpm / bun, not copied into the repo)
+
+| Project | Used in | License |
+|---|---|---|
+| React, React DOM | app | MIT |
+| React Router | app | MIT |
+| wagmi, viem | app, scripts | MIT |
+| RainbowKit | app | MIT |
+| TanStack Query | app | MIT |
+| Vite, @vitejs/plugin-react, Vitest | app (build/test) | MIT |
+| Tailwind CSS | app | MIT |
+| Inter font (@fontsource-variable/inter) | app | SIL Open Font License 1.1 |
+| TypeScript, ESLint, typescript-eslint | app, scripts (dev) | Apache-2.0 / MIT |
+| Playwright | local E2E only (preinstalled, not a dependency) | Apache-2.0 |
+
+The `getLogsNewestFirst` helper in `app/src/lib/logs.ts` is based on `getLogsChunked` from the Aevum Starter Kit
+(MIT, PQA Labs). The Aevum chain values in `app/src/lib/chain.ts` come from the starter kit's `chain.ts` and were
+re-checked against the live RPC.
