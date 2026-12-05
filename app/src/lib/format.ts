@@ -20,9 +20,13 @@ export function shortHash(h?: string): string {
 
 export function formatDateTime(unixSeconds: bigint | number, withZone = true): string {
   const d = new Date(Number(unixSeconds) * 1000);
+  // dateStyle/timeStyle can't be combined with timeZoneName (browsers throw), so spell out the parts.
   return d.toLocaleString(undefined, {
-    dateStyle: "medium",
-    timeStyle: "short",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
     ...(withZone ? { timeZoneName: "short" } : {}),
   });
 }

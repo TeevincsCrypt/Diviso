@@ -96,9 +96,13 @@ export function Create() {
   const goReview = async () => {
     setShowIssues(true);
     setReviewErr(undefined);
-    if (!result.ok || (mode === "schedule" && (!countOk || !localCheck.ok))) return;
+    // Rows left completely blank are ignored rather than reported as errors.
+    const rows = form.rows.filter((r) => r.address.trim() || r.percent.trim() || r.label?.trim());
+    if (rows.length > 0 && rows.length !== form.rows.length) setForm({ ...form, rows });
+    const checked = validateSplit(form.name, rows.length ? rows : form.rows, form.amount, forbidden);
+    if (!checked.ok || (mode === "schedule" && (!countOk || !localCheck.ok))) return;
     if (!address) return setReviewErr("Connect your wallet first (top right).");
-    const split = result.value;
+    const split = checked.value;
     if (mode === "schedule" && split.total > MAX_UINT96) return setReviewErr("Amount per payment is too large.");
     setLoadingReview(true);
     try {

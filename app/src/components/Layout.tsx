@@ -7,6 +7,7 @@ import { AEVUM } from "../lib/chain";
 import { explain } from "../lib/errors";
 import { Wordmark } from "./Logo";
 import { Button } from "./ui";
+import { ErrorBoundary } from "./ErrorBoundary";
 import { cx } from "../lib/cx";
 
 const NAV = [
@@ -43,7 +44,9 @@ function WrongNetwork() {
 export function Layout() {
   const { chain, cfg } = useDiviso();
   const { pathname } = useLocation();
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
@@ -82,7 +85,9 @@ export function Layout() {
         <WrongNetwork />
       </header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}>
+          <Outlet />
+        </ErrorBoundary>
       </main>
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:px-6">

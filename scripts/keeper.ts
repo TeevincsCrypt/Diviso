@@ -44,7 +44,7 @@ async function dueIds(client: PublicClient, scheduler: Address, count: bigint, m
   for (let i = 0; i < ids.length; i += 200) {
     const chunk = ids.slice(i, i + 200);
     const flags = multicall
-      ? await client.multicall({ contracts: chunk.map((id) => ({ address: scheduler, abi, functionName: "isDue", args: [id] })), allowFailure: false })
+      ? await client.multicall({ multicallAddress: MULTICALL3, contracts: chunk.map((id) => ({ address: scheduler, abi, functionName: "isDue", args: [id] })), allowFailure: false })
       : await Promise.all(chunk.map((id) => client.readContract({ address: scheduler, abi, functionName: "isDue", args: [id] })));
     chunk.forEach((id, j) => flags[j] && due.push(id));
   }
