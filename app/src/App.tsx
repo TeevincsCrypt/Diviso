@@ -27,6 +27,14 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 5_000, refetchOnWindowFocus: false } },
 });
 
+const base = lightTheme({ accentColor: "#641532", borderRadius: "large" });
+const rkTheme = {
+  ...base,
+  radii: { ...base.radii, connectButton: "9999px", actionButton: "9999px" },
+  fonts: { body: '"Inter Variable", ui-sans-serif, system-ui, sans-serif' },
+  shadows: { ...base.shadows, connectButton: "0 10px 24px -12px rgb(100 21 50 / 0.7)" },
+};
+
 export function App() {
   const client = useMemo(
     () =>
@@ -40,7 +48,7 @@ export function App() {
   return (
     <WagmiProvider config={wagmiConfig}>
       <QueryClientProvider client={queryClient}>
-        <RainbowKitProvider theme={lightTheme({ accentColor: "#641532", borderRadius: "large" })} initialChain={chain}>
+        <RainbowKitProvider theme={rkTheme} initialChain={chain}>
           <Ctx.Provider value={ctx}>
             <BrowserRouter>
               <Routes>

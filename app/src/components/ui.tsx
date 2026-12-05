@@ -16,8 +16,8 @@ export function Button({
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean }) {
   const styles: Record<Variant, string> = {
-    primary: "bg-wine-700 text-cream hover:bg-wine-800 disabled:bg-wine-300",
-    secondary: "bg-white text-wine-700 border border-wine-200 hover:bg-wine-50 disabled:text-wine-300",
+    primary: "bg-wine-700 text-white shadow-[0_10px_24px_-12px_rgb(100_21_50/0.7)] hover:bg-wine-800 disabled:bg-wine-300 disabled:shadow-none",
+    secondary: "bg-wine-50 text-wine-800 hover:bg-wine-100 disabled:text-wine-300",
     ghost: "text-wine-700 hover:bg-wine-50 disabled:text-wine-300",
     danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50 disabled:text-red-300",
   };
@@ -26,7 +26,7 @@ export function Button({
       {...rest}
       disabled={rest.disabled || busy}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed",
+        "inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition disabled:cursor-not-allowed",
         styles[variant],
         className,
       )}
@@ -34,6 +34,46 @@ export function Button({
       {busy && <Spinner />}
       {children}
     </button>
+  );
+}
+
+/** The circled arrow used on call-to-action pills. */
+export function ArrowDot({ className, light }: { className?: string; light?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-full", light ? "bg-white text-wine-700" : "bg-wine-700 text-white", className)}
+    >
+      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M9 6l6 6-6 6" />
+      </svg>
+    </span>
+  );
+}
+
+/** Light pill with a filled arrow circle at the end: the primary call to action. */
+export function PillLink({ to, children, className, onDark }: { to: string; children: ReactNode; className?: string; onDark?: boolean }) {
+  return (
+    <Link
+      to={to}
+      className={cx(
+        "group inline-flex items-center gap-4 rounded-full py-1 pr-1 pl-7 text-base font-semibold transition",
+        onDark ? "bg-white/15 text-white ring-1 ring-white/25 hover:bg-white/25" : "bg-wine-100 text-ink hover:bg-wine-200",
+        className,
+      )}
+    >
+      {children}
+      <ArrowDot light={onDark} className="transition group-hover:translate-x-0.5" />
+    </Link>
+  );
+}
+
+/** Four-point sparkle accent. */
+export function Sparkle({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden className={cx("h-9 w-9 text-wine-600", className)} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+      <path d="M20 4v12M20 24v12M4 20h12M24 20h12" />
+    </svg>
   );
 }
 
@@ -47,15 +87,16 @@ export function Spinner({ className }: { className?: string }) {
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("card p-5 sm:p-6", className)}>{children}</div>;
+  return <div className={cx("card p-6 sm:p-8", className)}>{children}</div>;
 }
 
-export function PageTitle({ title, subtitle, right }: { title: string; subtitle?: ReactNode; right?: ReactNode }) {
+export function PageTitle({ title, subtitle, right, eyebrow }: { title: string; subtitle?: ReactNode; right?: ReactNode; eyebrow?: string }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-muted">{subtitle}</p>}
+        {eyebrow && <p className="mb-2 text-xs font-bold tracking-[0.18em] text-wine-600 uppercase">{eyebrow}</p>}
+        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-2xl text-muted">{subtitle}</p>}
       </div>
       {right}
     </div>
@@ -64,13 +105,13 @@ export function PageTitle({ title, subtitle, right }: { title: string; subtitle?
 
 export function Badge({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "wine" | "green" | "amber" | "red" }) {
   const t = {
-    neutral: "bg-stone-100 text-stone-700",
+    neutral: "bg-mist text-stone-700",
     wine: "bg-wine-100 text-wine-800",
     green: "bg-emerald-50 text-emerald-800",
     amber: "bg-amber-50 text-amber-800",
     red: "bg-red-50 text-red-700",
   }[tone];
-  return <span className={cx("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", t)}>{children}</span>;
+  return <span className={cx("inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold", t)}>{children}</span>;
 }
 
 export function Notice({ tone = "info", title, children }: { tone?: "info" | "warn" | "error" | "success"; title?: string; children?: ReactNode }) {
@@ -202,15 +243,15 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
 }
 
 export const inputCls =
-  "w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-stone-400 focus:border-wine-500 focus:outline-none focus:ring-2 focus:ring-wine-100";
+  "w-full rounded-2xl border border-line bg-mist/60 px-4 py-2.5 text-sm text-ink placeholder:text-stone-400 transition focus:border-wine-400 focus:bg-white focus:outline-none focus:ring-4 focus:ring-wine-100";
 
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: { to: string; label: string } }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line bg-white/60 px-6 py-10 text-center">
-      <p className="font-semibold text-ink">{title}</p>
+    <div className="rounded-[1.75rem] border border-dashed border-wine-200 bg-mist/60 px-6 py-12 text-center">
+      <p className="font-display text-lg font-bold text-ink">{title}</p>
       {children && <div className="mt-1 text-sm text-muted">{children}</div>}
       {action && (
-        <Link to={action.to} className="mt-4 inline-flex rounded-full bg-wine-700 px-4 py-2 text-sm font-semibold text-cream hover:bg-wine-800">
+        <Link to={action.to} className="mt-5 inline-flex rounded-full bg-wine-700 px-6 py-3 text-sm font-semibold text-white hover:bg-wine-800">
           {action.label}
         </Link>
       )}

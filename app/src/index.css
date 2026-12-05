@@ -1,22 +1,27 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/manrope";
 
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --color-wine-50: #fbf3f5;
-  --color-wine-100: #f5e3e8;
-  --color-wine-200: #e9c2cc;
-  --color-wine-300: #d494a5;
+  --font-display: "Manrope Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-wine-50: #fcf5f7;
+  --color-wine-100: #f6e6eb;
+  --color-wine-200: #ecc9d3;
+  --color-wine-300: #d99aab;
+  --color-wine-400: #b85a76;
   --color-wine-500: #9b3554;
-  --color-wine-600: #7f2241;
+  --color-wine-600: #7d2242;
   --color-wine-700: #641532;
   --color-wine-800: #4f1028;
   --color-wine-900: #3a0b1d;
-  --color-paper: #fbf7f3;
+  /* page + surfaces: white page, soft wine-tinted panels */
+  --color-paper: #ffffff;
+  --color-mist: #f8f3f4;
   --color-cream: #fff8f3;
-  --color-ink: #24161b;
-  --color-muted: #6f5f64;
-  --color-line: #eadfd9;
+  --color-ink: #1f1418;
+  --color-muted: #6b5d62;
+  --color-line: #efe5e8;
 }
 
 @layer base {
@@ -27,7 +32,13 @@
   }
   body {
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01", "tnum";
+    font-feature-settings: "cv11", "ss01";
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
   :focus-visible {
     outline: 2px solid var(--color-wine-500);
@@ -38,11 +49,17 @@
 @utility card {
   background: white;
   border: 1px solid var(--color-line);
-  border-radius: 1.25rem;
-  box-shadow: 0 1px 2px rgb(60 20 30 / 0.04), 0 8px 24px -12px rgb(60 20 30 / 0.12);
+  border-radius: 1.75rem;
+  box-shadow: 0 1px 2px rgb(60 20 30 / 0.03), 0 18px 40px -28px rgb(60 20 30 / 0.25);
 }
 
 @utility mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-feature-settings: normal;
+}
+
+@utility band {
+  background:
+    radial-gradient(120% 140% at 15% 0%, rgb(255 255 255 / 0.12), transparent 55%),
+    linear-gradient(135deg, var(--color-wine-600), var(--color-wine-800));
 }

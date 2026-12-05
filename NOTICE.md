@@ -33,6 +33,7 @@ Based on Aevum Starter Kit (MIT, PQA Labs).
 | Vite, @vitejs/plugin-react, Vitest | app (build/test) | MIT |
 | Tailwind CSS | app | MIT |
 | Inter font (@fontsource-variable/inter) | app | SIL Open Font License 1.1 |
+| Manrope font (@fontsource-variable/manrope) | app | SIL Open Font License 1.1 |
 | TypeScript, ESLint, typescript-eslint | app, scripts (dev) | Apache-2.0 / MIT |
 | Playwright | local E2E only (preinstalled, not a dependency) | Apache-2.0 |
 
