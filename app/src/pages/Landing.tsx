@@ -87,7 +87,7 @@ function ReceiptCard() {
   return (
     <div className="relative h-[170px] w-[270px] rotate-[9deg] overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-wine-500 via-wine-700 to-wine-900 p-5 text-white shadow-[0_30px_60px_-25px_rgb(40_8_20/0.7)] sm:w-[300px]">
       <div className="flex items-center justify-between">
-        <Logo size={30} />
+        <Logo size={30} light />
         <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold">Paid ✓</span>
       </div>
       <p className="mt-3 text-[11px] text-wine-200">Receipt · 3 recipients · 1 transaction</p>

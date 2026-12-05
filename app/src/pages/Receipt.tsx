@@ -51,7 +51,7 @@ export function Receipt() {
             <div className="card overflow-hidden">
               <div className="band relative overflow-hidden px-6 pt-6 pb-8 text-white sm:px-8">
                 <div className="flex items-center justify-between gap-3">
-                  <Logo size={34} />
+                  <Logo size={34} light />
                   <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">Paid ✓</span>
                 </div>
                 <p className="mt-5 text-sm text-wine-100">✓ Paid to {d.recipients.length} recipients in one transaction</p>

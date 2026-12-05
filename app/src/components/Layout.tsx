@@ -57,7 +57,7 @@ export function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-paper">
       <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-md">
-        <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-4 sm:px-8 xl:grid xl:grid-cols-[auto_1fr_auto] xl:gap-4">
           <Link to="/" aria-label="Diviso home">
             <Wordmark />
           </Link>
@@ -68,7 +68,7 @@ export function Layout() {
               </NavLink>
             ))}
           </nav>
-          <div className="col-start-3 justify-self-end">
+          <div className="shrink-0 whitespace-nowrap xl:col-start-3 xl:justify-self-end">
             <ConnectButton accountStatus={{ smallScreen: "avatar", largeScreen: "address" }} chainStatus="icon" showBalance={false} />
           </div>
         </div>
