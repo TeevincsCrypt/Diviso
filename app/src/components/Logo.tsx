@@ -12,11 +12,11 @@ export function Logo({ size = 32, className }: { size?: number; className?: stri
   );
 }
 
-export function Wordmark() {
+export function Wordmark({ light }: { light?: boolean }) {
   return (
-    <span className="flex items-center gap-2">
-      <Logo size={30} />
-      <span className="text-lg font-bold tracking-tight text-wine-800">Diviso</span>
+    <span className="flex items-center gap-2.5">
+      <Logo size={34} />
+      <span className={`font-display text-2xl font-extrabold tracking-[-0.04em] ${light ? "text-white" : "text-wine-700"}`}>Diviso</span>
     </span>
   );
 }

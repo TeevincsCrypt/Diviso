@@ -26,14 +26,14 @@ function WrongNetwork() {
   const { switchChain, isPending, error } = useSwitchChain();
   if (!isConnected || chainId === chain.id) return null;
   return (
-    <div className="border-b border-amber-200 bg-amber-50" role="alert">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-amber-900 sm:px-6">
+    <div className="border-y border-amber-200 bg-amber-50" role="alert">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm text-amber-900 sm:px-8">
         <p>
           Your wallet is on another network (chain {chainId}). Diviso runs on <b>{chain.name}</b> (chain {chain.id}).
           {error && <span className="block text-red-700">{explain(error)}</span>}
         </p>
         {/* wagmi adds the network to the wallet first if it doesn't know it (wallet_addEthereumChain). */}
-        <Button className="py-1.5" busy={isPending} onClick={() => switchChain({ chainId: chain.id })}>
+        <Button className="py-2" busy={isPending} onClick={() => switchChain({ chainId: chain.id })}>
           Switch to {chain.name}
         </Button>
       </div>
@@ -41,75 +41,105 @@ function WrongNetwork() {
   );
 }
 
+const navCls = ({ isActive }: { isActive: boolean }) =>
+  cx(
+    "relative shrink-0 rounded-full px-3 py-2 text-[0.95rem] font-semibold transition",
+    isActive ? "text-wine-700 after:absolute after:-bottom-0.5 after:left-1/2 after:h-1 after:w-1 after:-translate-x-1/2 after:rounded-full after:bg-wine-700" : "text-ink/70 hover:text-wine-700",
+  );
+
 export function Layout() {
   const { chain, cfg } = useDiviso();
   const { pathname } = useLocation();
+  const landing = pathname === "/";
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+    <div className="flex min-h-screen flex-col bg-paper">
+      <header className="sticky top-0 z-30 bg-paper/85 backdrop-blur-md">
+        <div className="mx-auto grid max-w-7xl grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-4 sm:px-8">
           <Link to="/" aria-label="Diviso home">
             <Wordmark />
           </Link>
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          <nav className="hidden items-center justify-center gap-1 xl:flex" aria-label="Main">
             {NAV.map((n) => (
-              <NavLink
-                key={n.to}
-                to={n.to}
-                className={({ isActive }) =>
-                  cx("rounded-full px-3 py-1.5 text-sm font-medium", isActive ? "bg-wine-100 text-wine-800" : "text-muted hover:text-wine-700")
-                }
-              >
+              <NavLink key={n.to} to={n.to} className={navCls}>
                 {n.label}
               </NavLink>
             ))}
           </nav>
-          <ConnectButton accountStatus={{ smallScreen: "avatar", largeScreen: "address" }} chainStatus="icon" showBalance={false} />
+          <div className="col-start-3 justify-self-end">
+            <ConnectButton accountStatus={{ smallScreen: "avatar", largeScreen: "address" }} chainStatus="icon" showBalance={false} />
+          </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-4 pb-2 lg:hidden" aria-label="Main (mobile)">
+        <nav className="flex gap-1 overflow-x-auto px-4 pb-3 xl:hidden" aria-label="Main (mobile)">
           {NAV.map((n) => (
-            <NavLink
-              key={n.to}
-              to={n.to}
-              className={({ isActive }) =>
-                cx("shrink-0 rounded-full px-3 py-1 text-sm font-medium", isActive ? "bg-wine-100 text-wine-800" : "text-muted")
-              }
-            >
+            <NavLink key={n.to} to={n.to} className={({ isActive }) => cx(navCls({ isActive: false }), "text-sm", isActive && "bg-wine-100 text-wine-800")}>
               {n.label}
             </NavLink>
           ))}
         </nav>
         <WrongNetwork />
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main className={cx("w-full flex-1", !landing && "mx-auto max-w-6xl px-5 py-10 sm:px-8")}>
         <ErrorBoundary resetKey={pathname}>
           <Outlet />
         </ErrorBoundary>
       </main>
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:px-6">
-          <p>
+      <footer className="mt-16 bg-wine-900 text-wine-100">
+        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <Wordmark light />
+            <p className="mt-4 max-w-sm text-sm text-wine-200">
+              One payment, divided. Split tUSD8 between up to 50 people in a single transaction on {chain.name}.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-bold tracking-[0.18em] text-wine-300 uppercase">Product</p>
+            <ul className="mt-4 space-y-2 text-sm">
+              {NAV.slice(1, 7).map((n) => (
+                <li key={n.to}>
+                  <Link className="hover:text-white" to={n.to}>
+                    {n.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="text-xs font-bold tracking-[0.18em] text-wine-300 uppercase">Aevum</p>
+            <ul className="mt-4 space-y-2 text-sm">
+              <li>
+                <a className="hover:text-white" href={AEVUM.faucet} target="_blank" rel="noreferrer">
+                  Faucet
+                </a>
+              </li>
+              <li>
+                <a className="hover:text-white" href={AEVUM.explorer} target="_blank" rel="noreferrer">
+                  Explorer
+                </a>
+              </li>
+              <li>
+                <a className="hover:text-white" href={AEVUM.discord} target="_blank" rel="noreferrer">
+                  QDay Discord
+                </a>
+              </li>
+              <li>
+                <Link className="hover:text-white" to="/deploy">
+                  Deploy
+                </Link>
+              </li>
+              <li>
+                <a className="hover:text-white" href={cfg.optional.repoUrl} target="_blank" rel="noreferrer">
+                  Source (MIT)
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <p className="mx-auto max-w-7xl px-5 py-5 text-xs text-wine-300 sm:px-8">
             {chain.name} (chain {chain.id}) · test tokens only, no real value. Based on Aevum Starter Kit (MIT, PQA Labs).
-          </p>
-          <p className="flex flex-wrap gap-3">
-            <a className="hover:text-wine-700" href={AEVUM.faucet} target="_blank" rel="noreferrer">
-              Faucet
-            </a>
-            <a className="hover:text-wine-700" href={AEVUM.explorer} target="_blank" rel="noreferrer">
-              Explorer
-            </a>
-            <a className="hover:text-wine-700" href={AEVUM.discord} target="_blank" rel="noreferrer">
-              QDay Discord
-            </a>
-            <Link className="hover:text-wine-700" to="/deploy">
-              Deploy
-            </Link>
-            <a className="hover:text-wine-700" href={cfg.optional.repoUrl} target="_blank" rel="noreferrer">
-              Source (MIT)
-            </a>
           </p>
         </div>
       </footer>
