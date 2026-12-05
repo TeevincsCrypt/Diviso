@@ -59,17 +59,10 @@ adds the network. To add it by hand instead (MetaMask → network menu → **Add
 
 ---
 
-## Part B. Put the code on `main` and make the repository public (3 min)
+## Part B. Code on `main`, repository public (done)
 
-All the work is on the branch `claude/new-session-3yq8p6`. Vercel deploys `main`, and GitHub only runs
-scheduled workflows (the keeper) from `main`.
-
-1. Open https://github.com/TeevincsCrypt/Diviso.
-2. Click **Pull requests** → **New pull request**.
-3. Set **base: `main`** and **compare: `claude/new-session-3yq8p6`** → **Create pull request** → **Create pull request**.
-4. Wait for the green checks, then click **Merge pull request** → **Confirm merge**.
-5. DoraHacks needs a public repository: **Settings** (repo) → **General** → scroll to **Danger Zone** →
-   **Change visibility** → **Make public**, and confirm.
+Vercel deploys `main`, and GitHub only runs scheduled workflows (the keeper) from `main`. Both are already set:
+`main` has all the work (5 Dec 2026), and the repository is public, as DoraHacks requires. Nothing to do here.
 
 ---
 
