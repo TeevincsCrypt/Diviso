@@ -1,0 +1,87 @@
+{
+  "note": "Local Anvil fork of Aevum testnet (chain 440050). NOT testnet proof.",
+  "steps": [
+    {
+      "name": "deployed DivisoDistributor from /deploy"
+    },
+    {
+      "name": "deployed DivisoScheduler from /deploy"
+    },
+    {
+      "name": "deployed ERC8004RegistryDeployer from /deploy"
+    },
+    {
+      "name": "deploy transactions were legacy",
+      "types": [
+        "0x0",
+        "0x0",
+        "0x0"
+      ],
+      "gasPrice": [
+        "0x3b9aca07",
+        "0x3b9aca07",
+        "0x3b9aca07"
+      ]
+    },
+    {
+      "name": "keeper registered as ERC-8004 agent",
+      "line": "VITE_KEEPER_AGENT_ID=0"
+    },
+    {
+      "name": "paid 3 recipients with permit (1 signature + 1 tx)",
+      "url": "http://127.0.0.1:4173/d/1?tx=0xe11b5a5daab511031419d1072e512905e17d63d04d629fdd8db87406c33286c6",
+      "txs": 1,
+      "permitSigned": true
+    },
+    {
+      "name": "paid with exact approve + distribute",
+      "url": "http://127.0.0.1:4173/d/2?tx=0x069a8a747aa906746100b9a8267119fa9a01907233766720628fb85c758b648d",
+      "txs": 2
+    },
+    {
+      "name": "schedule created (2 weekly payments, 20 tUSD8 deposit)",
+      "url": "http://127.0.0.1:4173/s/1?tx=0x82eb63aa617b2b5c806591d88103476ba10f8e5008d469e732ba330da89e05d9"
+    },
+    {
+      "name": "keeper.ts released payment 1",
+      "log": [
+        "Executed schedule #1: tx 0xcb3ff5405bccd8b586daae06d736834fbb3703df9db324222ca6e952e2eef1ef (block 4946795) · payment 1/2"
+      ]
+    },
+    {
+      "name": "payer rated the keeper 5/5 via giveFeedback"
+    },
+    {
+      "name": "payer released payment 2 with Pay now; schedule completed"
+    },
+    {
+      "name": "cancelled a schedule; deposit refunded",
+      "url": "http://127.0.0.1:4173/s/2?tx=0xa38c3d33da658c55409126e95fe9b9d63bd7c84b03d9463069c25063cc3a9978"
+    },
+    {
+      "name": "agent page shows reputation 5.00 from 1 wallet"
+    },
+    {
+      "name": "recipient's Activity found received payments via chunked getLogs",
+      "rows": 4
+    },
+    {
+      "name": "every transaction the app sent was legacy (type 0x0) with an explicit gasPrice",
+      "count": 10,
+      "allLegacy": true
+    }
+  ],
+  "consoleErrors": 0,
+  "txTypes": [
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0"
+  ]
+}
