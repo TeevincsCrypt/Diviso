@@ -17,20 +17,20 @@ audit them.
 | Token | Immutable, set at deploy (tUSD8) | Immutable, set at deploy (tUSD8) |
 | Reentrancy | `nonReentrant` (classic OZ `ReentrancyGuard`, no transient storage) on every state-changing entry point | Same |
 
-Approvals: the app (Phase 2) asks for the **exact** total (or deposit), never an unlimited allowance. With
+Approvals: the app asks for the **exact** total (or deposit), never an unlimited allowance. With
 `distributeWithPermit` / `createScheduleWithPermit` the signed permit is for that exact value.
 
 ## Threat model
 
 | Threat | Mitigation |
 |---|---|
-| Payer error: wrong split, duplicate, typo'd address | On-chain validation: 1–50 recipients, no zero address, no duplicates, no token/contract address as recipient, bps > 0 and summing to 10,000, name 1–64 bytes, amount > 0, no share rounding to 0. The app's review step (Phase 2) shows every address and exact amount before signing. |
+| Payer error: wrong split, duplicate, typo'd address | On-chain validation: 1–50 recipients, no zero address, no duplicates, no token/contract address as recipient, bps > 0 and summing to 10,000, name 1–64 bytes, amount > 0, no share rounding to 0. The app's review step shows every address and exact amount before signing, and requires an "I checked" tick. |
 | Rounding loss or dust | `amount_i = floor(total * bps_i / 10000)`; the last recipient gets `total - sum(others)`. Amounts always sum to the total (fuzzed: 1,000 runs locally, 5,000 in CI). |
 | Partial payment | Atomic: any failing transfer reverts the whole transaction (tested, including a blocklisted recipient). |
 | Permit front-running (griefing) | `permit` is wrapped in `try/catch`; if it fails but the allowance already covers the amount, the call proceeds (tested). |
 | Stolen permit signature | A permit only lets *this contract* pull the exact amount, and only on the payer's own call: `distribute*` and `create*` pull from `msg.sender`, never from a signature's owner. |
 | Keeper key compromise | The keeper has **no custody and no privileges**: `execute` is permissionless, pays only the schedule's recipients, only when due. A stolen keeper key can at worst release a payment that was already due (which anyone could do) and spend the keeper's tQDAY gas. |
-| Keeper downtime | Anyone can call `execute` (the app's schedule page will have a "Pay now" button). Missed payments stay due and can be caught up one per call. |
+| Keeper downtime | Anyone can call `execute` (the schedule page has a **Pay now** button when a payment is due). Missed payments stay due and can be caught up one per call. |
 | Payer wants out | `cancel` refunds every unpaid payment immediately. |
 | Escrow accounting drift | Invariant-tested: scheduler balance == Σ `remainingDeposit` and deposits == paid + refunded + escrowed (256 runs × 64 calls; 16,384 calls with 0 reverts). Fee-on-transfer tokens are rejected at create (`UnexpectedBalanceChange`). |
 | Funds sent to the contract by mistake | Recipients can't be the token or the Diviso contract. Tokens sent directly to either contract (outside Diviso's functions) are unrecoverable: there is no admin to rescue them. For the scheduler that would only make its balance exceed the escrow; it doesn't break accounting. |
@@ -46,7 +46,7 @@ Approvals: the app (Phase 2) asks for the **exact** total (or deposit), never an
    someone's `execute` can be mined in either order; if `execute` lands first, that due payment goes out and
    `cancel` refunds the rest. Due means owed; this is intentional.
 3. **Time.** Due times use `block.timestamp`. Validators can skew it by seconds, not hours; payments are
-   scheduled at minute/day granularity. The app (Phase 2) will state that "due" means "on or after", not "exactly at".
+   scheduled at minute/day granularity. The app states on the schedule form and on /how that "due" means "on or after", not "exactly at".
 4. **Token trust.** The token is trusted (immutable, set at deploy). Diviso assumes a standard, non-rebasing,
    non-fee ERC-20 with EIP-2612 permit (tUSD8).
 5. **ERC-8004 registries are upgradeable and owned by the Diviso deployer wallet.** Upstream's registries are
@@ -55,8 +55,8 @@ Approvals: the app (Phase 2) asks for the **exact** total (or deposit), never an
    implementations. The owner can upgrade them. Diviso's payment contracts do **not** depend on the registries:
    reputation is informational only and can never move funds.
 6. **Reputation is Sybil-able in general.** Upstream ERC-8004 blocks self-feedback from the agent's owner, and
-   the app (Phase 2) will only offer the "rate the keeper" button to payers whose schedule the keeper executed, but anyone can
-   call `giveFeedback` directly. The app will show the number of distinct clients next to the average.
+   the app only offers the "rate the keeper" button to payers whose schedule the keeper executed, but anyone can
+   call `giveFeedback` directly. The app shows the number of distinct raters next to the average.
 
 ## Slither (0.11.6, run per file with solc 0.8.24, `--evm-version shanghai`)
 
@@ -92,13 +92,22 @@ Run: `./tools/slither.sh`. CI fails on any Medium/High finding in `DivisoDistrib
 
 ## Tests (Foundry 1.7.1, solc 0.8.24, evm shanghai)
 
-84 tests pass locally, plus 4 fork tests against the real tUSD8 on Aevum testnet (skipped unless run with
-`--fork-url`). See the README for the latest command output. Covered: every validation revert, remainder math,
+84 Foundry tests pass, plus 4 fork tests against the real tUSD8 on Aevum testnet (run with `make test-fork`). App,
+keeper and browser E2E results are in [TESTING.md](TESTING.md). Covered: every validation revert, remainder math,
 events, zero custody, permit (happy path, front-run, expired, wrong signer, wrong amount), schedule lifecycle,
 catch-up after downtime, cancel refund math and race, non-payer cancel, double execute, executor
 permissionlessness, blocklisted recipient, fee-on-transfer rejection, 50-recipient / 24-payment gas limits,
 fuzzing and invariants, ERC-8004 deployment, initializer replay protection, upgrade authorization,
 keeper registration and the self-feedback guard.
+
+## Off-chain components
+
+| Component | Risk | Mitigation |
+|---|---|---|
+| Keeper key in GitHub Actions | Leak via logs or a malicious workflow change | Key only in an encrypted repository secret; every output passes through `scrub()` (unit-tested); the keeper checks chain id 44005 and the scheduler's bytecode before sending; the keeper wallet holds only gas. A leaked key can't move user funds (see "Keeper key compromise"). |
+| Static website | A tampered front end could ask users to sign something else | Hosted from this repo by Vercel; the review step shows every address and amount, and the wallet shows the permit's spender and exact value; `frame-ancestors 'none'` blocks clickjacking. Users can check contract addresses on /how and /deploy. |
+| Deployment from the browser | Deploying the wrong bytecode or token | `/deploy` shows the creation bytecode hash (reproducible from this repo), the tUSD8 constructor argument read back from chain, and a gas estimate before signing; after deploying it reads the contract back and only prints env lines for contracts whose runtime code matches the artifact. |
+| Explorer verification unavailable | Users can't read verified source on the explorer | Reproducible bytecode (`bytecode_hash = "none"`, `cbor_metadata = false`) + `scripts/verify-txs.ts` compares deployed code with this repo. |
 
 ## Reporting
 
