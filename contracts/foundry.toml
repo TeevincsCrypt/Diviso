@@ -11,6 +11,8 @@ evm_version = "shanghai"
 optimizer = true
 optimizer_runs = 200
 bytecode_hash = "ipfs"
+# Only AllocationVectors.t.sol writes (test fixtures for the app), and only with GEN_VECTORS=1.
+fs_permissions = [{ access = "write", path = "../app/src/lib/__fixtures__" }]
 remappings = [
   "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
   "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",

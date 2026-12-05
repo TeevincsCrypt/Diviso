@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-wine-50: #fbf3f5;
+  --color-wine-100: #f5e3e8;
+  --color-wine-200: #e9c2cc;
+  --color-wine-300: #d494a5;
+  --color-wine-500: #9b3554;
+  --color-wine-600: #7f2241;
+  --color-wine-700: #641532;
+  --color-wine-800: #4f1028;
+  --color-wine-900: #3a0b1d;
+  --color-paper: #fbf7f3;
+  --color-cream: #fff8f3;
+  --color-ink: #24161b;
+  --color-muted: #6f5f64;
+  --color-line: #eadfd9;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01", "tnum";
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-wine-500);
+    outline-offset: 2px;
+  }
+}
+
+@utility card {
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgb(60 20 30 / 0.04), 0 8px 24px -12px rgb(60 20 30 / 0.12);
+}
+
+@utility mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-feature-settings: normal;
+}
