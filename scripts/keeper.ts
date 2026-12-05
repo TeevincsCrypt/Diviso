@@ -22,7 +22,9 @@ import { ARTIFACTS, DEFAULT_RPC, MULTICALL3, explorerTx, makeChain, requireAddre
 const S = ARTIFACTS.DivisoScheduler;
 const abi = S.abi as never;
 const env = process.env;
-const secret = env.KEEPER_PRIVATE_KEY?.trim();
+// MetaMask exports keys without the 0x prefix; accept both.
+const rawSecret = env.KEEPER_PRIVATE_KEY?.trim();
+const secret = rawSecret ? (rawSecret.startsWith("0x") ? rawSecret : `0x${rawSecret}`) : undefined;
 const log = (msg: string) => console.log(scrub(msg, [secret]));
 const summary: string[] = [];
 
@@ -63,7 +65,7 @@ async function main() {
     fail(`${(e as Error).message}. Set it as a repository variable (Settings → Secrets and variables → Actions → Variables).`);
   }
   if (!dryRun && !secret) fail("KEEPER_PRIVATE_KEY is not set. Add it as a repository secret, or run with DRY_RUN=1.");
-  if (secret && !/^0x[0-9a-fA-F]{64}$/.test(secret)) fail("KEEPER_PRIVATE_KEY must be 0x followed by 64 hex characters.");
+  if (secret && !/^0x[0-9a-fA-F]{64}$/.test(secret)) fail("KEEPER_PRIVATE_KEY must be 64 hex characters (with or without 0x).");
 
   const chain = makeChain(expected, rpc);
   const client = createPublicClient({ chain, transport: http(rpc, { retryCount: 3, timeout: 20_000 }) }) as PublicClient;
