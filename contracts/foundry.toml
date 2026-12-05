@@ -1,0 +1,58 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+script = "script"
+# Aevum runs the Shanghai EVM: no MCOPY, TSTORE/TLOAD or blob opcodes.
+# Never raise this to "cancun": contracts would pass local tests and then fail on chain.
+solc_version = "0.8.24"
+evm_version = "shanghai"
+optimizer = true
+optimizer_runs = 200
+bytecode_hash = "ipfs"
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+# The upstream ERC-8004 registries are built with viaIR (as in erc-8004-contracts' hardhat.config.ts).
+# Only the files under src/erc8004/ use it; DivisoDistributor and DivisoScheduler keep the default pipeline.
+additional_compiler_profiles = [{ name = "erc8004", via_ir = true }]
+compilation_restrictions = [{ paths = "src/erc8004/**", via_ir = true }]
+
+[profile.default.fuzz]
+runs = 1000
+
+[profile.default.invariant]
+runs = 256
+depth = 64
+fail_on_revert = true
+show_metrics = true
+
+[profile.ci.fuzz]
+runs = 5000
+
+[rpc_endpoints]
+aevum = "https://rpc-test.qday.info"
+local = "http://127.0.0.1:8545"
+fork = "http://127.0.0.1:8555"
+
+[lint]
+# Upstream ERC-8004 files are vendored unmodified; don't lint them. CI lints our sources by path:
+#   forge lint src/DivisoDistributor.sol src/DivisoScheduler.sol src/lib src/erc8004/RegistryBootstrap.sol \
+#     src/erc8004/ERC8004RegistryDeployer.sol
+ignore = [
+  "src/erc8004/IdentityRegistryUpgradeable.sol",
+  "src/erc8004/ReputationRegistryUpgradeable.sol",
+  "src/erc8004/ERC1967Proxy.sol",
+]
+
+[fmt]
+line_length = 110
+# Keep vendored upstream ERC-8004 files byte-identical.
+ignore = [
+  "src/erc8004/IdentityRegistryUpgradeable.sol",
+  "src/erc8004/ReputationRegistryUpgradeable.sol",
+  "src/erc8004/ERC1967Proxy.sol",
+]

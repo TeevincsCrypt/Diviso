@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Format
+        run: cd contracts && forge fmt --check
+      - name: Build
+        run: cd contracts && forge build --sizes
+      - name: Shanghai opcode check (fails on TLOAD/TSTORE/MCOPY/blob opcodes or a non-shanghai evmVersion)
+        run: node tools/check-shanghai.mjs contracts/out
+      - name: Lint (Diviso sources)
+        run: >
+          cd contracts && forge lint src/DivisoDistributor.sol src/DivisoScheduler.sol src/lib
+          src/erc8004/RegistryBootstrap.sol src/erc8004/ERC8004RegistryDeployer.sol
+      - name: Unit, fuzz and invariant tests
+        run: cd contracts && FOUNDRY_PROFILE=ci forge test -vv
+      - name: Fork tests (real tUSD8 on Aevum)
+        # Uses the public RPC; don't block the build on a flaky network.
+        continue-on-error: true
+        run: cd contracts && forge test --match-path 'test/fork/*' --fork-url https://rpc-test.qday.info --evm-version shanghai -vv
+
+  slither:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install slither-analyzer==0.11.6 solc-select && solc-select install 0.8.24 && solc-select use 0.8.24
+      - run: ./tools/slither.sh

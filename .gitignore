@@ -1,0 +1,22 @@
+# secrets: never commit keys
+.env
+.env.*
+!.env.example
+**/.env.local
+
+# foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+
+# node
+node_modules/
+dist/
+*.log
+.vercel
+coverage/
+
+# os/editor
+.DS_Store
+.idea/
+.vscode/
