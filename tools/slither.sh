@@ -12,12 +12,12 @@ for f in src/DivisoDistributor.sol src/DivisoScheduler.sol src/erc8004/RegistryB
   extra=""
   case "$f" in src/erc8004/Identity*|src/erc8004/Reputation*) extra="--via-ir --optimize" ;; esac
   echo "=== $f"
-  slither "$f" --solc-remaps "$REMAPS" --solc-args "--evm-version shanghai $extra" --filter-paths 'lib/' \
+  slither "$f" --compile-force-framework solc --solc-remaps "$REMAPS" --solc-args "--evm-version shanghai $extra" --filter-paths 'lib/' \
     --exclude-informational || true
 done
 # Gate: no Medium/High findings in Diviso's own contracts.
 for f in src/DivisoDistributor.sol src/DivisoScheduler.sol; do
-  if ! slither "$f" --solc-remaps "$REMAPS" --solc-args "--evm-version shanghai" --filter-paths 'lib/' \
+  if ! slither "$f" --compile-force-framework solc --solc-remaps "$REMAPS" --solc-args "--evm-version shanghai" --filter-paths 'lib/' \
       --exclude-informational --exclude-low --fail-medium >/dev/null 2>&1; then
     echo "✗ Medium/High Slither finding in $f"; status=1
   fi
