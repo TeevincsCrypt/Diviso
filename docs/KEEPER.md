@@ -14,6 +14,8 @@ on chain.
 
 ## Each run
 
+Until the variable `DIVISO_SCHEDULER_ADDRESS` exists, scheduled runs show as **skipped** (grey), not failed.
+
 1. Reads env: `KEEPER_PRIVATE_KEY` (secret), `DIVISO_SCHEDULER_ADDRESS` (variable), optional `RPC_URL`, `DRY_RUN`,
    `MAX_EXECUTIONS` (default 25), `EXPECTED_CHAIN_ID` (default 44005).
 2. Refuses to continue unless the RPC's chain id is 44005, and the code at `DIVISO_SCHEDULER_ADDRESS` matches the

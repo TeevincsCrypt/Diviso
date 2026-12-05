@@ -29,6 +29,9 @@ concurrency:
 
 jobs:
   keeper:
+    # Scheduled runs wait until the keeper is set up (the variable below exists); until then they show as "skipped",
+    # not as failures. A manual run always goes ahead, so a missing setting is reported clearly.
+    if: ${{ github.event_name == 'workflow_dispatch' || vars.DIVISO_SCHEDULER_ADDRESS != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
     defaults:
