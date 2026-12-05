@@ -1,0 +1,51 @@
+# Diviso Keeper: the ERC-8004 agent that releases due scheduled payments on Aevum testnet.
+#
+# Setup (GitHub → repo → Settings → Secrets and variables → Actions):
+#   Secrets:   KEEPER_PRIVATE_KEY   the keeper wallet's private key (a fresh wallet with only test tQDAY)
+#              RPC_URL              optional; defaults to https://rpc-test.qday.info
+#   Variables: DIVISO_SCHEDULER_ADDRESS   printed by the app's /deploy page
+#
+# GitHub runs scheduled workflows on a best-effort basis: "every 5 minutes" is often 10-20 minutes in practice,
+# and schedules pause after 60 days without repository activity. Anyone can also release a due payment from the
+# app, and docs/KEEPER.md shows how to trigger this workflow more reliably from cron-job.org.
+name: keeper
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report what is due; send nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keeper
+  cancel-in-progress: false
+
+jobs:
+  keeper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    defaults:
+      run:
+        working-directory: scripts
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Release due payments
+        env:
+          KEEPER_PRIVATE_KEY: ${{ secrets.KEEPER_PRIVATE_KEY }}
+          RPC_URL: ${{ secrets.RPC_URL }}
+          DIVISO_SCHEDULER_ADDRESS: ${{ vars.DIVISO_SCHEDULER_ADDRESS }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: bun keeper.ts

@@ -52,3 +52,50 @@ jobs:
           python-version: "3.12"
       - run: pip install slither-analyzer==0.11.6 solc-select && solc-select install 0.8.24 && solc-select use 0.8.24
       - run: ./tools/slither.sh
+
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1 # the app's tests compare embedded bytecode with a fresh forge build
+        with:
+          version: v1.7.1
+      - run: cd contracts && forge build
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+      - run: cd app && pnpm install --frozen-lockfile
+      - name: Generated ABIs/bytecode are up to date with the contracts
+        run: cd app && pnpm gen:contracts && git diff --exit-code -- src/generated ../scripts/generated
+      - run: cd app && pnpm lint
+      - run: cd app && pnpm typecheck
+      - run: cd app && pnpm test
+      - run: cd app && pnpm build
+
+  scripts:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scripts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun test
+      - run: bunx tsc --noEmit
+      - name: Keeper dry run against Aevum testnet (read-only; skipped until DIVISO_SCHEDULER_ADDRESS is set)
+        if: ${{ vars.DIVISO_SCHEDULER_ADDRESS != '' }}
+        continue-on-error: true
+        env:
+          DIVISO_SCHEDULER_ADDRESS: ${{ vars.DIVISO_SCHEDULER_ADDRESS }}
+          DRY_RUN: "1"
+        run: bun keeper.ts

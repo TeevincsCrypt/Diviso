@@ -1,0 +1,21 @@
+{
+  "name": "diviso-scripts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Diviso Keeper (ERC-8004 agent) and read-only proof verifier. Run with Bun.",
+  "scripts": {
+    "keeper": "bun keeper.ts",
+    "verify": "bun verify-txs.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "viem": "2.58.10"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0",
+    "typescript": "~5.9.3"
+  }
+}
