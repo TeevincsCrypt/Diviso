@@ -143,7 +143,7 @@ export function Activity() {
       <PageTitle title="Activity" subtitle="Everything here is read live from Aevum." />
       <div className="mb-4 inline-flex rounded-full border border-line bg-white p-1" role="tablist">
         {(["sent", "received"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cx("rounded-full px-4 py-1.5 text-sm font-semibold", tab === t ? "bg-wine-700 text-cream" : "text-muted")}>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cx("rounded-full px-4 py-1.5 text-sm font-semibold", tab === t ? "bg-wine-700 text-white" : "text-muted")}>
             {t === "sent" ? "Sent" : "Received"}
           </button>
         ))}

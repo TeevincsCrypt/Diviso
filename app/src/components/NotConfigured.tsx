@@ -34,7 +34,7 @@ export function NotConfigured() {
       )}
       <div className="card mt-6 p-5">
         <p className="font-semibold">Step 1. Add these three variables</p>
-        <pre className="mono mt-3 overflow-x-auto rounded-xl bg-stone-50 p-3 text-xs">{NETWORK_LINES}</pre>
+        <pre className="mono mt-3 overflow-x-auto rounded-2xl bg-mist p-3 text-xs">{NETWORK_LINES}</pre>
         <ol className="mt-4 list-decimal space-y-1 pl-5 text-sm text-muted">
           <li>Vercel → your project → Settings → Environment Variables.</li>
           <li>Paste each line (name on the left of “=”, value on the right).</li>

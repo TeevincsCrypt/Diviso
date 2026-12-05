@@ -33,7 +33,7 @@ export function RequireContracts() {
       )}
       {missing.length > 0 && (
         <p className="mt-4 text-sm text-muted">
-          Missing: {missing.map((k) => <code key={k} className="mr-2 rounded bg-stone-100 px-1">{k}</code>)}
+          Missing: {missing.map((k) => <code key={k} className="mr-2 rounded bg-mist px-1">{k}</code>)}
         </p>
       )}
     </Card>

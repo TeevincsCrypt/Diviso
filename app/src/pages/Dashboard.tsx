@@ -7,9 +7,9 @@ import { useMyDistributions, useMySchedules } from "../hooks/usePayer";
 import { scheduleStatus } from "../lib/views";
 import { AEVUM } from "../lib/chain";
 import { AEVUM_TESTNET_ID } from "../lib/config";
-import { formatDateTime } from "../lib/format";
+import { formatDateTime, formatToken } from "../lib/format";
 import { ScheduleRow } from "../components/ScheduleRow";
-import { Amount, AsyncView, Badge, Card, Empty, Notice, PageTitle } from "../components/ui";
+import { Amount, AsyncView, Badge, Card, Empty, Notice, PageTitle, PillLink } from "../components/ui";
 
 const LOW_TOKEN = 1_000_000n; // 1 tUSD8
 const LOW_GAS = parseEther("0.01");
@@ -34,12 +34,10 @@ export function Dashboard() {
         }
         right={
           <div className="flex gap-2">
-            <Link to="/create" className="rounded-full bg-wine-700 px-5 py-2.5 text-sm font-semibold text-cream hover:bg-wine-800">
-              Pay now
-            </Link>
-            <Link to="/create?mode=schedule" className="rounded-full border border-wine-200 bg-white px-5 py-2.5 text-sm font-semibold text-wine-700 hover:bg-wine-50">
+            <Link to="/create?mode=schedule" className="rounded-full bg-wine-50 px-6 py-3 text-sm font-semibold text-wine-800 hover:bg-wine-100">
               Schedule
             </Link>
+            <PillLink to="/create">Pay now</PillLink>
           </div>
         }
       />
@@ -47,15 +45,16 @@ export function Dashboard() {
         <Notice title="Connect your wallet">Use the Connect button (top right) to see your balances, payouts and schedules.</Notice>
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
-          <Card>
-            <h2 className="text-sm font-semibold text-muted">Your balances</h2>
+          <div className="band relative overflow-hidden rounded-[1.75rem] p-6 text-white sm:p-8">
+            <div aria-hidden className="absolute -right-16 -bottom-20 h-56 w-56 rounded-full border border-white/10" />
+            <h2 className="text-sm font-semibold text-wine-100">Your balances</h2>
             <AsyncView q={balances} what="balances">
               {(b) => (
-                <div className="mt-2 space-y-1">
-                  <p className="text-3xl font-bold tracking-tight">
-                    <Amount value={b.token} />
+                <div className="relative mt-2 space-y-1">
+                  <p className="font-display text-3xl font-extrabold tracking-tight tabular-nums break-all xl:text-4xl">
+                    {formatToken(b.token)} <span className="text-lg font-semibold text-wine-200">tUSD8</span>
                   </p>
-                  <p className="text-sm text-muted">
+                  <p className="text-sm text-wine-100">
                     {formatEther(b.gas).replace(/(\.\d{4})\d+/, "$1")} {chain.nativeCurrency.symbol} for gas
                   </p>
                   {(b.token < LOW_TOKEN || b.gas < LOW_GAS) && (
@@ -69,7 +68,7 @@ export function Dashboard() {
                 </div>
               )}
             </AsyncView>
-          </Card>
+          </div>
 
           <Card className="lg:col-span-2">
             <div className="flex items-center justify-between">

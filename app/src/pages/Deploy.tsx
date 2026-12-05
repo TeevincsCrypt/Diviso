@@ -205,7 +205,7 @@ function DeployCard({ kind, record, onSaved }: { kind: DeployKind; record?: Depl
         {phase === "done" ? <Badge tone="green">Deployed & verified</Badge> : record ? <Badge tone="amber">Saved, checking…</Badge> : <Badge>Not deployed</Badge>}
       </div>
 
-      <details className="mt-4 rounded-xl border border-line bg-stone-50/60 px-4 py-3" open={!record}>
+      <details className="mt-4 rounded-2xl border border-line bg-mist/60 px-4 py-3" open={!record}>
         <summary className="cursor-pointer text-sm font-semibold">What you are about to sign</summary>
         <dl className="mt-2">
           <KV k="Contract">
@@ -303,7 +303,7 @@ function DeployCard({ kind, record, onSaved }: { kind: DeployKind; record?: Depl
         </div>
       )}
       {(record || verification) && (
-        <div className="mt-4 rounded-xl border border-line px-4 py-3">
+        <div className="mt-4 rounded-2xl border border-line px-4 py-3">
           <p className="text-sm font-semibold">Read back from the chain</p>
           {record && (
             <dl className="mt-1">
@@ -441,7 +441,7 @@ export function Deploy() {
           Only contracts that passed every read-back check appear here ({done}/3 so far). In Vercel: Settings → Environment Variables → paste
           the whole block into the first “Key” box (Vercel splits it into variables) → Save → then Deployments → Redeploy.
         </p>
-        <pre className="mono mt-3 overflow-x-auto rounded-xl bg-stone-50 p-4 text-xs leading-6" data-testid="env-lines">
+        <pre className="mono mt-3 overflow-x-auto rounded-2xl bg-mist p-4 text-xs leading-6" data-testid="env-lines">
           {lines}
         </pre>
         <div className="mt-3 flex flex-wrap items-center gap-3">

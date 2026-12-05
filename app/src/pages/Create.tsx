@@ -242,7 +242,7 @@ export function Create() {
             aria-selected={mode === m}
             disabled={working}
             onClick={() => setParams(m === "schedule" ? { mode: "schedule" } : {})}
-            className={cx("rounded-full px-4 py-1.5 text-sm font-semibold", mode === m ? "bg-wine-700 text-cream" : "text-muted")}
+            className={cx("rounded-full px-4 py-1.5 text-sm font-semibold", mode === m ? "bg-wine-700 text-white" : "text-muted")}
           >
             {m === "now" ? "Pay now" : "Schedule"}
           </button>
@@ -286,7 +286,7 @@ export function Create() {
             </div>
             {showIssues && !localCheck.ok && <p className="mt-2 text-sm text-red-700">{localCheck.message}</p>}
             {dates.length > 0 && (
-              <div className="mt-4 rounded-xl bg-stone-50 p-3 text-sm">
+              <div className="mt-4 rounded-2xl bg-mist p-3 text-sm">
                 <p className="font-semibold">Payment dates</p>
                 <ol className="mt-1 grid gap-x-6 sm:grid-cols-2">
                   {dates.map((d, i) => (
@@ -390,14 +390,14 @@ export function Create() {
               <fieldset className="mt-5" disabled={working}>
                 <legend className="text-sm font-semibold">How to authorise the exact amount</legend>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                  <label className={cx("rounded-xl border p-3 text-sm", method === "permit" ? "border-wine-500 bg-wine-50" : "border-line", !review.permit && "opacity-50")}>
+                  <label className={cx("rounded-2xl border p-3 text-sm", method === "permit" ? "border-wine-500 bg-wine-50" : "border-line", !review.permit && "opacity-50")}>
                     <input type="radio" className="mr-2 accent-wine-700" checked={method === "permit"} disabled={!review.permit} onChange={() => setMethod("permit")} />
                     <b>Sign + 1 transaction</b> (permit)
                     <span className="block text-xs text-muted">
                       {review.permit ? "A free signature for exactly this amount, then one transaction." : "This token's permit isn't available here."}
                     </span>
                   </label>
-                  <label className={cx("rounded-xl border p-3 text-sm", method === "approve" ? "border-wine-500 bg-wine-50" : "border-line")}>
+                  <label className={cx("rounded-2xl border p-3 text-sm", method === "approve" ? "border-wine-500 bg-wine-50" : "border-line")}>
                     <input type="radio" className="mr-2 accent-wine-700" checked={method === "approve"} onChange={() => setMethod("approve")} />
                     <b>Approve + pay</b> (2 transactions)
                     <span className="block text-xs text-muted">

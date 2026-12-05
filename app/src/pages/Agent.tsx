@@ -50,15 +50,15 @@ function TrackRecord({ wallet }: { wallet: `0x${string}` }) {
     <AsyncView q={q} what="the keeper's track record">
       {(r) => (
         <div className="grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-xl bg-stone-50 p-3">
+          <div className="rounded-2xl bg-mist p-3">
             <p className="text-2xl font-bold">{r.executed}</p>
             <p className="text-xs text-muted">payments released</p>
           </div>
-          <div className="rounded-xl bg-stone-50 p-3">
+          <div className="rounded-2xl bg-mist p-3">
             <p className="text-2xl font-bold">{r.executed ? Math.round((r.onTime / r.executed) * 100) : 0}%</p>
             <p className="text-xs text-muted">within 15 min of due</p>
           </div>
-          <div className="rounded-xl bg-stone-50 p-3">
+          <div className="rounded-2xl bg-mist p-3">
             <p className="text-2xl font-bold">{r.byOthers}</p>
             <p className="text-xs text-muted">released by others</p>
           </div>
@@ -93,7 +93,7 @@ function RegistrationFile() {
       {err ? (
         <Notice tone="error">Couldn't load it: {err}</Notice>
       ) : json ? (
-        <pre className="mono mt-3 max-h-80 overflow-auto rounded-xl bg-stone-50 p-3 text-xs">{json}</pre>
+        <pre className="mono mt-3 max-h-80 overflow-auto rounded-2xl bg-mist p-3 text-xs">{json}</pre>
       ) : (
         <Spinner />
       )}
@@ -202,7 +202,7 @@ function Register() {
           <Notice tone="success" title={`Registered as agent #${agentId}`}>
             Add this line in Vercel (Settings → Environment Variables), then redeploy:
           </Notice>
-          <pre className="mono mt-3 rounded-xl bg-stone-50 p-3 text-xs" data-testid="agent-env-line">
+          <pre className="mono mt-3 rounded-2xl bg-mist p-3 text-xs" data-testid="agent-env-line">
             {line}
           </pre>
           <div className="mt-2 flex items-center gap-2">

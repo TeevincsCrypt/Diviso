@@ -3,7 +3,8 @@ import { useParams } from "react-router-dom";
 import { useContracts } from "../hooks/useDiviso";
 import { useRead } from "../hooks/useReads";
 import { getDistribution } from "../lib/views";
-import { formatDateTime } from "../lib/format";
+import { formatDateTime, formatToken } from "../lib/format";
+import { Logo } from "../components/Logo";
 import { labelFor, loadBook } from "../lib/storage";
 import { AddressLink, Amount, AsyncView, BlockLink, Button, Card, KV, Notice, PageTitle, TxLink } from "../components/ui";
 
@@ -47,14 +48,21 @@ export function Receipt() {
                 </div>
               }
             />
-            <Card>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-3xl font-bold tracking-tight">
-                  <Amount value={d.totalAmount} />
+            <div className="card overflow-hidden">
+              <div className="band relative overflow-hidden px-6 pt-6 pb-8 text-white sm:px-8">
+                <div className="flex items-center justify-between gap-3">
+                  <Logo size={34} />
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">Paid ✓</span>
+                </div>
+                <p className="mt-5 text-sm text-wine-100">✓ Paid to {d.recipients.length} recipients in one transaction</p>
+                <p className="font-display text-4xl font-extrabold tracking-tight tabular-nums">
+                  {formatToken(d.totalAmount)} <span className="text-lg font-semibold text-wine-200">tUSD8</span>
                 </p>
-                <p className="text-sm text-emerald-800">✓ Paid to {d.recipients.length} recipients in one transaction</p>
+                <p aria-hidden className="pointer-events-none absolute -right-2 -bottom-8 font-display text-8xl leading-none font-extrabold tracking-[-0.06em] text-white/10 select-none">
+                  DIVISO
+                </p>
               </div>
-              <dl className="mt-4">
+              <dl className="px-6 py-4 sm:px-8">
                 <KV k="Paid by">
                   <AddressLink address={d.payer} />
                 </KV>
@@ -63,7 +71,7 @@ export function Receipt() {
                   <BlockLink block={d.blockNumber} />
                 </KV>
               </dl>
-            </Card>
+            </div>
             <Card className="mt-6">
               <h2 className="font-bold">Recipients</h2>
               <div className="mt-3 overflow-x-auto">
