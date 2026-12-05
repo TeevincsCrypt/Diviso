@@ -10,7 +10,10 @@ solc_version = "0.8.24"
 evm_version = "shanghai"
 optimizer = true
 optimizer_runs = 200
-bytecode_hash = "ipfs"
+# No metadata hash: the bytecode then depends only on source + settings, so anyone can rebuild it
+# byte-for-byte and compare with what is deployed (the Aevum explorer verifier is broken).
+bytecode_hash = "none"
+cbor_metadata = false
 # Only AllocationVectors.t.sol writes (test fixtures for the app), and only with GEN_VECTORS=1.
 fs_permissions = [{ access = "write", path = "../app/src/lib/__fixtures__" }]
 remappings = [
