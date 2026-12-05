@@ -105,7 +105,12 @@ async function collectTxs(page) {
   return txs;
 }
 
-const shot = (page, name) => page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
+const shot = async (page, name) => {
+  // A full-page capture of a scrolled page paints the sticky header mid-page; capture from the top.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: join(out, `${name}.png`), fullPage: true });
+};
 const card = (page, title) => page.locator(".card", { has: page.getByRole("heading", { name: title }) });
 
 async function fillSplit(page, { name, amount, rows }) {
