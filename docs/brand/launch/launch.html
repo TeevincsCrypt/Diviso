@@ -1,0 +1,569 @@
+<!doctype html>
+<!--
+  Diviso launch film. 1920x1080, 34 s. Every frame is drawn by render(t) (t in seconds), so it can be exported
+  frame by frame (see render.mjs). Open in a browser and press Space to preview in real time.
+  Claims are product facts only (limits from the contracts); amounts on screen are examples.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Manrope; src: url(../social/fonts/manrope-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; }
+  @font-face { font-family: Inter; src: url(../social/fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: Manrope, sans-serif; background: #fff; color: #1f1418; }
+  .sc { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .white { background: #fff; }
+  .wine { background: radial-gradient(80% 110% at 18% 0%, rgba(255,255,255,.13), transparent 55%), linear-gradient(135deg, #7d2242, #4f1028); color: #fff; }
+  .grid { position: absolute; inset: -64px; background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px); background-size: 64px 64px; }
+  .gridw { position: absolute; inset: -64px; background-image: linear-gradient(rgba(100,21,50,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(100,21,50,.05) 1px, transparent 1px); background-size: 64px 64px; }
+  .c { position: absolute; left: 50%; top: 50%; white-space: nowrap; will-change: transform, opacity, filter; }
+  .ring { position: absolute; border-radius: 50%; border: 2px solid rgba(255,255,255,.16); left: 50%; top: 50%; }
+  .card { background: #fff; border: 2px solid #efe5e8; border-radius: 26px; box-shadow: 0 2px 4px rgba(60,20,30,.04), 0 24px 50px -28px rgba(60,20,30,.45); }
+  .av { display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 800; font-family: Inter, sans-serif; }
+  .pill { border-radius: 999px; font-family: Inter, sans-serif; font-weight: 700; display: inline-flex; align-items: center; gap: 12px; }
+  .wine-t { color: #641532; } .pale-t { color: #ecc9d3; } .muted { color: #6b5d62; }
+  #fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1: the question -->
+  <div class="sc wine" id="s1">
+    <div class="grid" id="s1grid"></div>
+    <div class="c" id="s1glow" style="width:900px;height:900px;border-radius:50%;background:radial-gradient(circle, rgba(236,201,211,.35), transparent 65%)"></div>
+    <div class="c" id="s1a" style="font-size:66px;font-weight:600;color:#ecc9d3"><span>Paying</span> <span>your</span> <span>team</span></div>
+    <div class="c" id="s1b" style="font-size:200px;font-weight:800;letter-spacing:-.05em">onchain?</div>
+  </div>
+
+  <!-- S2: the pain -->
+  <div class="sc white" id="s2">
+    <div class="gridw"></div>
+    <div id="s2cards"></div>
+    <div class="c" id="s2t" style="font-size:96px;font-weight:800;letter-spacing:-.04em"></div>
+    <div class="c" id="s2n" style="font-size:230px;font-weight:800;letter-spacing:-.06em;color:#641532"></div>
+    <div class="c pill" id="s2e1" style="font-size:40px;padding:20px 34px;background:#fde7ea;color:#b42344">Wrong address?</div>
+    <div class="c pill" id="s2e2" style="font-size:40px;padding:20px 34px;background:#fde7ea;color:#b42344">Out of gas.</div>
+    <div class="c pill" id="s2e3" style="font-size:40px;padding:20px 34px;background:#fde7ea;color:#b42344">Who's missing?</div>
+  </div>
+
+  <!-- S3: "Then Diviso enters." -->
+  <div class="sc white" id="s3">
+    <div class="gridw"></div>
+    <div id="s3hl" style="position:absolute;border:3px dashed #b85a76;background:rgba(236,201,211,.55);border-radius:10px"></div>
+    <div class="c" id="s3t" style="font-size:140px;font-weight:700;letter-spacing:-.045em">
+      <span class="w">Then</span> <span class="w" id="s3word" style="font-weight:800;color:#641532"><span id="s3D">D</span>iviso</span> <span class="w">enters.</span>
+    </div>
+    <svg id="s3cur" class="cursor" width="64" height="64" viewBox="0 0 32 32" style="position:absolute;left:0;top:0"><path d="M4 2 L4 26 L10 20 L14 29 L18 27 L14 18 L22 18 Z" fill="#1f1418" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div>
+
+  <!-- S4: logo reveal -->
+  <div class="sc wine" id="s4">
+    <div class="grid"></div>
+    <div id="s4rings"></div>
+    <div id="s4sparks"></div>
+    <svg class="c" id="s4mark" width="420" height="420" viewBox="0 0 512 512" style="overflow:visible">
+      <path id="s4path" pathLength="1" fill="#F4E8EC" stroke="#F4E8EC" stroke-width="7" stroke-linejoin="round" />
+    </svg>
+    <div class="c" id="s4word" style="font-size:230px;font-weight:800;letter-spacing:-.055em">Diviso</div>
+    <div class="c" id="s4tag" style="font-size:58px;font-weight:600;color:#ecc9d3"></div>
+  </div>
+
+  <!-- S5: how it works, orbit -->
+  <div class="sc wine" id="s5">
+    <div class="grid"></div>
+    <div id="s5rings"></div>
+    <div class="c" id="s5disc" style="width:320px;height:320px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #fff, #F4E8EC 45%, #ecc9d3);box-shadow:0 0 0 18px rgba(244,232,236,.12), 0 0 120px rgba(244,232,236,.45);display:flex;align-items:center;justify-content:center">
+      <svg id="s5icon" width="150" height="150" viewBox="0 0 48 48" fill="none" stroke="#641532" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </div>
+    <div class="c" id="s5step" style="font-family:Inter;font-size:34px;font-weight:700;letter-spacing:.2em;color:#ecc9d3"></div>
+    <div class="c" id="s5label" style="font-size:104px;font-weight:800;letter-spacing:-.045em"></div>
+  </div>
+
+  <!-- S6: the split -->
+  <div class="sc white" id="s6">
+    <div class="gridw"></div>
+    <svg id="s6svg" width="1920" height="1080" style="position:absolute;left:0;top:0"></svg>
+    <div class="c" id="s6total" style="width:680px;height:220px;border-radius:44px;color:#fff;background:radial-gradient(120% 140% at 15% 0%, rgba(255,255,255,.14), transparent 55%), linear-gradient(135deg,#7d2242,#4f1028);box-shadow:0 40px 70px -35px rgba(60,10,30,.7)">
+      <div id="s6lbl" style="position:absolute;left:48px;top:36px;font-size:34px;font-weight:600;color:#f6e6eb">Total to split</div>
+      <div id="s6amt" style="position:absolute;left:44px;top:78px;font-size:112px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums"></div>
+    </div>
+    <div id="s6recs"></div>
+    <div class="c" id="s6cap" style="font-size:64px;font-weight:800;letter-spacing:-.035em">Exact amounts. <span class="wine-t">One transaction.</span></div>
+  </div>
+
+  <!-- S7: the numbers (product limits, not stats) -->
+  <div class="sc white" id="s7a"><div class="gridw"></div><div class="c" id="s7at"></div></div>
+  <div class="sc wine" id="s7b"><div class="grid"></div><div class="c" id="s7bt"></div></div>
+  <div class="sc white" id="s7c"><div class="gridw"></div><div class="c" id="s7ct"></div></div>
+  <div class="sc wine" id="s7d"><div class="grid"></div><div class="c" id="s7dt"></div></div>
+
+  <!-- S8: autopilot -->
+  <div class="sc wine" id="s8">
+    <div class="grid"></div>
+    <div class="c" id="s8l1" style="font-size:118px;font-weight:700;letter-spacing:-.045em">Payroll on</div>
+    <div class="c" id="s8l2" style="font-size:172px;font-weight:800;letter-spacing:-.055em;color:#ecc9d3">autopilot.</div>
+    <div class="c" id="s8l3" style="font-family:Inter;font-size:36px;font-weight:500;color:#ecc9d3;line-height:1.35">Released when due by the Diviso Keeper,<br>an onchain ERC-8004 agent.</div>
+    <div class="c card" id="s8cal" style="color:#1f1418;width:660px;padding:40px 44px 30px;border:none"></div>
+    <div class="c pill" id="s8badge" style="font-size:30px;padding:16px 28px 16px 18px;background:#fff;color:#641532;box-shadow:0 20px 40px -18px rgba(0,0,0,.5)"></div>
+  </div>
+
+  <!-- S9: Aevum -->
+  <div class="sc white" id="s9">
+    <div class="gridw"></div>
+    <svg id="s9globe" width="1920" height="1080" style="position:absolute;left:0;top:0"></svg>
+    <div class="c" id="s9a" style="font-size:84px;font-weight:600;color:#6b5d62">Built on</div>
+    <div class="c" id="s9b" style="font-size:140px;font-weight:800;letter-spacing:-.05em;color:#641532">QDay Aevum.</div>
+  </div>
+
+  <!-- S10: finale -->
+  <div class="sc wine" id="s10">
+    <div class="grid"></div>
+    <div id="s10rings"></div>
+    <div class="c" id="s10a" style="font-size:190px;font-weight:800;letter-spacing:-.055em">Pay everyone.</div>
+    <div class="c" id="s10b" style="font-size:190px;font-weight:800;letter-spacing:-.055em"><span id="s10dash" style="display:inline-block;width:150px;height:16px;border-radius:8px;background:#fff;vertical-align:middle;margin:0 44px 26px 0"></span>In <span class="pale-t">One Move.</span></div>
+    <div class="c" id="s10lock" style="display:flex;align-items:center;gap:40px">
+      <svg width="190" height="190" viewBox="0 0 512 512"><path id="s10path" fill="#F4E8EC" /></svg>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div style="font-size:176px;font-weight:800;letter-spacing:-.05em;line-height:.9">Diviso</div>
+        <div style="font-family:Inter;font-size:44px;font-weight:500;color:#ecc9d3">One payment, divided.</div>
+      </div>
+    </div>
+    <div id="s10sparks"></div>
+    <div class="c pill" id="s10btn" style="font-family:Manrope;font-size:62px;font-weight:800;padding:14px 16px 14px 62px;background:#fff;color:#641532;gap:34px;box-shadow:0 30px 60px -25px rgba(0,0,0,.55)">
+      Coming soon
+      <span style="width:96px;height:96px;border-radius:50%;background:#641532;display:flex;align-items:center;justify-content:center">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </span>
+    </div>
+    <svg id="s10cur" width="72" height="72" viewBox="0 0 32 32" style="position:absolute;left:0;top:0"><path d="M4 2 L4 26 L10 20 L14 29 L18 27 L14 18 L22 18 Z" fill="#fff" stroke="#1f1418" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div>
+
+  <div id="fade"></div>
+</div>
+
+<script>
+const D = "M11 503 V9 H306 C320.5 11 326 12 341.5 15 L428 79 C474 113 501 158 500 216 V304.5 C502 344 480 388 450 415 L338 488 C324 497 308 501 292 503 H56.5 C42 499 38.5 500.5 42.5 487.5 L116 413 C137 402 142 398 166 397 H298 C345 396 386 355 387.5 309.5 V204.5 C382 159.5 350 125.5 309 121 H43.5 L108 167 V402.5Z";
+const DURATION = 34;
+const $ = (id) => document.getElementById(id);
+
+// ---------- easing + helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);
+const eo5 = (x) => 1 - Math.pow(1 - x, 5);
+const ei = (x) => x * x * x;
+const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const back = (x) => { const c1 = 2.0, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const expo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * x));
+const lerp = (a, b, x) => a + (b - a) * x;
+const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+function put(el, o = {}) {
+  const { x = 0, y = 0, s = 1, sx, sy, r = 0, o: op = 1, blur = 0, center = true } = o;
+  el.style.transform = `${center ? "translate(-50%,-50%) " : ""}translate(${x}px,${y}px) rotate(${r}deg) scale(${sx ?? s},${sy ?? s})`;
+  el.style.opacity = op;
+  el.style.filter = blur > 0.05 ? `blur(${blur}px)` : "none";
+}
+function show(id, t, a, b) { const on = t >= a && t < b; $(id).style.display = on ? "block" : "none"; return on; }
+// enter wipes
+function wipeCircle(el, t, a, d = 0.45, cx = 50, cy = 50) {
+  const k = eio(p(t, a, a + d));
+  el.style.clipPath = k >= 1 ? "none" : `circle(${k * 150}% at ${cx}% ${cy}%)`;
+}
+function wipeUp(el, t, a, d = 0.4) {
+  const k = eio(p(t, a, a + d));
+  el.style.clipPath = k >= 1 ? "none" : `inset(${(1 - k) * 100}% 0 0 0 round ${(1 - k) * 80}px)`;
+}
+function wipeDown(el, t, a, d = 0.4) {
+  const k = eio(p(t, a, a + d));
+  el.style.clipPath = k >= 1 ? "none" : `inset(0 0 ${(1 - k) * 100}% 0)`;
+}
+function wipeSide(el, t, a, d = 0.4, fromLeft = true) {
+  const k = eio(p(t, a, a + d));
+  el.style.clipPath = k >= 1 ? "none" : fromLeft ? `inset(0 ${(1 - k) * 100}% 0 0)` : `inset(0 0 0 ${(1 - k) * 100}%)`;
+}
+const fmt = (v) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const ICONS = {
+  people: '<circle cx="18" cy="16" r="6"/><path d="M6 38c1-7 6-11 12-11s11 4 12 11"/><circle cx="33" cy="18" r="5"/><path d="M33 27c5 0 9 3 10 9"/>',
+  pen: '<path d="M8 36c6-2 8-10 13-10 4 0 2 7 6 7 3 0 4-4 7-4"/><path d="M30 8l8 8-14 14-9 1 1-9z"/>',
+  check: '<path d="M10 25l9 9 19-20"/>',
+};
+
+// ---------- one-time setup ----------
+const N = 50;
+const cardT = (k) => 3.2 + 2.35 * Math.pow(k / N, 0.62); // arrival time of transfer card k (1..N): faster and faster
+const NAMES = ["AL", "BO", "CY", "DE", "EM", "FI", "GU", "HA", "IV", "JO"];
+const AVC = [["#f6e6eb", "#4f1028"], ["#fef3c7", "#78350f"], ["#d1fae5", "#064e3b"], ["#e0f2fe", "#0c4a6e"], ["#ede9fe", "#4c1d95"]];
+let geo = {};
+function init() {
+  // S2 cards
+  const box = $("s2cards");
+  for (let k = 1; k <= N; k++) {
+    const c = document.createElement("div");
+    c.className = "c card";
+    c.style.cssText += "width:560px;height:118px;display:flex;align-items:center;gap:22px;padding:0 30px;box-sizing:border-box;font-family:Inter";
+    const [bg, fg] = AVC[k % AVC.length];
+    const addr = "0x" + Math.floor(rnd(k) * 0xffff).toString(16).padStart(4, "0") + "…" + Math.floor(rnd(k + 99) * 0xffff).toString(16).padStart(4, "0");
+    c.innerHTML = `<div class="av" style="width:62px;height:62px;background:${bg};color:${fg};font-size:22px">${NAMES[k % NAMES.length]}</div>
+      <div style="flex:1"><div style="font-size:28px;font-weight:700">Transfer #${k}</div><div style="font-size:22px;color:#6b5d62">${addr}</div></div>
+      <div style="font-size:30px;font-weight:700">20.00</div>`;
+    box.appendChild(c);
+  }
+  // S3 geometry (after fonts)
+  $("s3").style.display = "block";
+  put($("s3t"), {});
+  const w = $("s3word").getBoundingClientRect(), d = $("s3D").getBoundingClientRect(), st = $("stage").getBoundingClientRect();
+  geo.word = { x: w.left - st.left, y: w.top - st.top, w: w.width, h: w.height };
+  geo.D = { x: d.left - st.left + d.width * 0.36, y: d.top - st.top + d.height * 0.55 };
+  $("s3").style.display = "none";
+  // S4
+  $("s4path").setAttribute("d", D);
+  $("s10path").setAttribute("d", D);
+  const rings = $("s4rings");
+  for (let i = 0; i < 3; i++) { const r = document.createElement("div"); r.className = "ring"; r.style.cssText += "width:520px;height:520px;border:4px solid rgba(244,232,236,.7)"; rings.appendChild(r); }
+  const sp = $("s4sparks");
+  for (let i = 0; i < 22; i++) { const s = document.createElement("div"); s.className = "c"; s.style.cssText += `width:${8 + rnd(i) * 10}px;height:${8 + rnd(i) * 10}px;border-radius:50%;background:${i % 3 ? "#F4E8EC" : "#ecc9d3"}`; sp.appendChild(s); }
+  // S5 rings
+  const r5 = $("s5rings");
+  [380, 620, 900, 1220].forEach((dmt, i) => {
+    const r = document.createElement("div"); r.className = "ring"; r.style.width = r.style.height = dmt + "px";
+    r.innerHTML = `<div style="position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;box-shadow:0 0 20px #fff"></div>` +
+      (i % 2 ? `<div style="position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#ecc9d3"></div>` : "");
+    r5.appendChild(r);
+  });
+  // S6 recipients + streams
+  const recs = [["DS", "Design", "40%", 400], ["EN", "Engineering", "35%", 350], ["OP", "Operations", "25%", 250]];
+  geo.recs = recs;
+  const rbox = $("s6recs");
+  recs.forEach(([i, n, pct], k) => {
+    const c = document.createElement("div"); c.className = "c card";
+    c.style.cssText += "width:460px;height:176px;display:flex;align-items:center;gap:26px;padding:0 36px;box-sizing:border-box;border-radius:36px";
+    const [bg, fg] = AVC[k];
+    c.innerHTML = `<div class="av" style="width:92px;height:92px;background:${bg};color:${fg};font-size:30px">${i}</div>
+      <div style="flex:1"><div style="font-size:36px;font-weight:800">${n}</div><div style="font-family:Inter;font-size:26px;color:#6b5d62">${pct}</div></div>
+      <div style="font-size:44px;font-weight:800;font-variant-numeric:tabular-nums" class="amt">0.00</div>
+      <div class="chk av" style="position:absolute;right:-22px;top:-22px;width:64px;height:64px;background:#641532"><svg width="34" height="34" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 25l9 9 19-20"/></svg></div>`;
+    rbox.appendChild(c);
+  });
+  const svg = $("s6svg");
+  geo.recX = [960 - 560, 960, 960 + 560];
+  geo.paths = geo.recX.map((x, k) => {
+    const pth = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    pth.setAttribute("d", `M ${960 + (k - 1) * 120} 400 C ${960 + (k - 1) * 120} 560, ${x} 520, ${x} 700`);
+    pth.setAttribute("fill", "none"); pth.setAttribute("stroke", "#ecc9d3"); pth.setAttribute("stroke-width", "8"); pth.setAttribute("stroke-linecap", "round");
+    svg.appendChild(pth);
+    return pth;
+  });
+  geo.dots = [];
+  for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    c.setAttribute("r", "13"); c.setAttribute("fill", "#641532"); svg.appendChild(c); geo.dots.push([k, j, c]);
+  }
+  // S7 texts
+  const big = (n, col) => `<span class="num" style="font-size:330px;font-weight:800;letter-spacing:-.06em;color:${col};display:inline-block;min-width:1ch;text-align:center">${n}</span>`;
+  $("s7at").innerHTML = `<span style="font-size:96px;font-weight:700;color:#6b5d62">Up to</span> ${big("50", "#641532")} <span style="font-size:110px;font-weight:800;letter-spacing:-.04em">recipients.</span>`;
+  $("s7bt").innerHTML = `${big("1", "#fff")} <span style="font-size:130px;font-weight:800;letter-spacing:-.045em;color:#ecc9d3">transaction.</span>`;
+  $("s7ct").innerHTML = `<span style="font-size:96px;font-weight:700;color:#6b5d62">Up to</span> ${big("24", "#641532")} <span style="font-size:100px;font-weight:800;letter-spacing:-.04em;line-height:1.05;display:inline-block;vertical-align:middle;text-align:left">scheduled<br>payments.</span>`;
+  $("s7dt").innerHTML = `${big("0", "#fff")} <span style="font-size:130px;font-weight:800;letter-spacing:-.045em;color:#ecc9d3">admin keys.</span>`;
+  ["s7at", "s7bt", "s7ct", "s7dt"].forEach((id) => { $(id).style.display = "flex"; $(id).style.alignItems = "center"; $(id).style.gap = "34px"; });
+  // S8 calendar
+  const rows = [1, 2, 3, 4].map((i) => `<div class="row" style="display:flex;align-items:center;gap:22px;padding:22px 0;border-top:2px solid #f3ecee">
+      <div style="width:70px;height:70px;border-radius:20px;background:#f8f3f4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Inter"><span style="font-size:15px;color:#6b5d62;font-weight:700">WEEK</span><span style="font-size:28px;font-weight:800">${i}</span></div>
+      <div style="flex:1"><div style="font-size:32px;font-weight:800">Payment ${i} of 4</div><div style="font-family:Inter;font-size:22px;color:#6b5d62">3 recipients</div></div>
+      <div class="st pill" style="font-size:24px;padding:12px 22px;background:#f8f3f4;color:#6b5d62">Scheduled</div></div>`).join("");
+  $("s8cal").innerHTML = `<div style="display:flex;align-items:center;gap:18px;margin-bottom:18px"><svg width="46" height="46" viewBox="0 0 512 512"><path fill="#641532" d="${D}"/></svg><div style="font-size:38px;font-weight:800">Team payroll</div><div style="margin-left:auto;font-family:Inter;font-size:24px;color:#6b5d62">Weekly</div></div>${rows}`;
+  $("s8badge").innerHTML = `<span style="width:54px;height:54px;border-radius:50%;background:#641532;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 512 512"><path fill="#F4E8EC" d="${D}"/></svg></span>Diviso Keeper · ERC-8004 agent`;
+  // S10
+  const r10 = $("s10rings");
+  for (let i = 0; i < 3; i++) { const r = document.createElement("div"); r.className = "ring"; r.style.cssText += "width:400px;height:180px;border-radius:999px;border:4px solid rgba(255,255,255,.8)"; r10.appendChild(r); }
+  const sp10 = $("s10sparks");
+  for (let i = 0; i < 18; i++) { const s = document.createElement("div"); s.className = "c"; s.innerHTML = `<svg width="34" height="34" viewBox="0 0 40 40" fill="none" stroke="${i % 2 ? "#fff" : "#ecc9d3"}" stroke-width="4" stroke-linecap="round"><path d="M20 4v12M20 24v12M4 20h12M24 20h12"/></svg>`; sp10.appendChild(s); }
+}
+
+// ---------- scenes ----------
+function S1(t) {
+  if (!show("s1", t, 0, 3.15)) return;
+  const k = p(t, 2.7, 3.15);
+  put($("s1grid"), { center: false, y: -t * 22 });
+  put($("s1glow"), { s: 0.8 + 0.12 * Math.sin(t * 4) + p(t, 1.35, 1.7) * 0.5, o: 0.5 + 0.5 * p(t, 1.35, 1.6) });
+  const words = $("s1a").children;
+  for (let i = 0; i < words.length; i++) {
+    const a = eo(p(t, 0.25 + 0.27 * i, 0.7 + 0.27 * i));
+    words[i].style.display = "inline-block";
+    put(words[i], { center: false, y: (1 - a) * 40, o: a, blur: (1 - a) * 14 });
+  }
+  put($("s1a"), { y: -150 - k * 60, o: 1 - k, blur: k * 12 });
+  const b = expo(p(t, 1.4, 1.85));
+  const g = 1 - p(t, 1.4, 1.75);
+  $("s1b").style.textShadow = g > 0.01 ? `${-14 * g}px 0 rgba(255,80,120,${g}), ${14 * g}px 0 rgba(120,220,255,${g})` : "none";
+  put($("s1b"), { y: 60 + k * 40, s: lerp(1.7, 1, b) * (1 + k * 0.35), o: b * (1 - k), blur: (1 - b) * 24 + k * 18 });
+}
+
+function S2(t) {
+  if (!show("s2", t, 2.75, 7.05)) return;
+  wipeCircle($("s2"), t, 2.75, 0.4);
+  const drop = Math.max(0, t - 6.4);
+  const cards = $("s2cards").children;
+  let n = 0;
+  for (let k = 1; k <= N; k++) {
+    const el = cards[k - 1], ta = cardT(k);
+    const a = eo(p(t, ta, ta + 0.32));
+    if (t < ta) { el.style.opacity = 0; continue; }
+    n = k;
+    const fx = 1300 + rnd(k) * 300, fy = (rnd(k + 7) - 0.5) * 700, fr = (rnd(k + 3) - 0.5) * 60;
+    const tx = (rnd(k + 11) - 0.5) * 120, ty = 90 + (rnd(k + 13) - 0.5) * 90 - k * 1.2, tr = (rnd(k + 17) - 0.5) * 16;
+    put(el, { s: 1.3, x: lerp(fx, tx, a), y: lerp(fy, ty, a) + 3200 * drop * drop * (0.8 + rnd(k) * 0.5), r: lerp(fr, tr, a) + drop * (rnd(k + 5) - 0.5) * 300, o: 1 });
+  }
+  const lines = [[3.05, 3.85, "One <span class='wine-t'>transfer.</span>"], [3.85, 4.55, "Then <span class='wine-t'>another.</span>"], [4.55, 5.35, "And <span class='wine-t'>another…</span>"], [5.35, 7.1, "Times <span class='wine-t'>fifty.</span>"]];
+  const T = $("s2t");
+  for (const [a, b, html] of lines) {
+    if (t >= a && t < b) {
+      if (T.dataset.h !== html) { T.innerHTML = html; T.dataset.h = html; }
+      const i = eo(p(t, a, a + 0.22)), o = p(t, b - 0.12, b);
+      put(T, { y: -360 + (1 - i) * 60 - o * 60, o: i * (1 - o), blur: (1 - i) * 10 + o * 8 });
+    }
+  }
+  const N2 = $("s2n");
+  N2.textContent = "×" + n;
+  const pop = 1 + 0.18 * (1 - p(t, cardT(Math.max(n, 1)), cardT(Math.max(n, 1)) + 0.12));
+  put(N2, { x: 720, y: 280 + 2500 * drop * drop, s: n ? pop : 0, o: n ? 1 : 0, r: -4 });
+  [["s2e1", 5.6, -600, -110, -7], ["s2e2", 5.82, 600, -150, 6], ["s2e3", 6.04, -520, 330, 4]].forEach(([id, a, x, y, r]) => {
+    const s = back(p(t, a, a + 0.35));
+    put($(id), { x, y: y + 2600 * drop * drop, r, s: t < a ? 0 : s, o: t < a ? 0 : 1 });
+  });
+}
+
+function S3(t) {
+  if (!show("s3", t, 7.0, 9.62)) return;
+  const words = $("s3t").querySelectorAll(".w");
+  words.forEach((w, i) => {
+    const a = eo(p(t, 7.05 + 0.22 * i, 7.45 + 0.22 * i));
+    w.style.display = "inline-block";
+    put(w, { center: false, y: (1 - a) * 50, o: a, blur: (1 - a) * 12 });
+  });
+  // highlight drag + cursor
+  const g = geo.word, pad = 16;
+  const sel = eio(p(t, 8.1, 8.55));
+  const hl = $("s3hl");
+  hl.style.left = g.x - pad + "px"; hl.style.top = g.y + 4 + "px"; hl.style.height = g.h - 8 + "px";
+  hl.style.width = sel * (g.w + pad * 2) + "px";
+  hl.style.opacity = t < 8.1 ? 0 : 1;
+  const flash = p(t, 8.8, 8.95) * (1 - p(t, 8.95, 9.2));
+  hl.style.background = `rgba(${lerp(236, 184, flash)},${lerp(201, 90, flash)},${lerp(211, 118, flash)},.55)`;
+  const cIn = eio(p(t, 7.6, 8.1));
+  let cx = lerp(1700, g.x - pad, cIn), cy = lerp(1000, g.y + g.h * 0.8, cIn);
+  if (t >= 8.1) { cx = g.x - pad + sel * (g.w + pad * 2); cy = g.y + g.h * 0.8; }
+  const click = t > 8.8 && t < 8.95 ? 0.82 : 1;
+  const cur = $("s3cur");
+  cur.style.transform = `translate(${cx}px,${cy}px) scale(${click})`;
+  cur.style.opacity = t < 7.6 ? 0 : 1 - p(t, 9.0, 9.15);
+  // zoom into the D
+  const z = ei(p(t, 9.0, 9.6));
+  const st = $("s3");
+  st.style.transformOrigin = `${geo.D.x}px ${geo.D.y}px`;
+  st.style.transform = `scale(${1 + z * 60})`;
+}
+
+function S4(t) {
+  if (!show("s4", t, 9.45, 12.62)) return;
+  $("s4").style.opacity = p(t, 9.45, 9.62);
+  const draw = eio(p(t, 9.55, 10.4));
+  const path = $("s4path");
+  path.style.strokeDasharray = "1"; path.style.strokeDashoffset = String(1 - draw);
+  path.style.fillOpacity = eo(p(t, 10.3, 10.55));
+  const pop = back(p(t, 10.3, 10.75));
+  const mv = eio(p(t, 11.0, 11.5));
+  put($("s4mark"), { x: -560 * mv, s: (0.86 + 0.14 * pop) * lerp(1, 0.62, mv) * (1 + 0.02 * Math.sin(t * 3)), r: lerp(-8, 0, eo(p(t, 9.55, 10.6))) });
+  [...$("s4rings").children].forEach((r, i) => {
+    const a = p(t, 10.35 + i * 0.14, 11.25 + i * 0.14);
+    put(r, { s: 0.35 + eo(a) * 2.2, o: a <= 0 || a >= 1 ? 0 : 0.85 * (1 - a) });
+  });
+  [...$("s4sparks").children].forEach((s, i) => {
+    const a = eo(p(t, 10.35, 11.3)), ang = (i / 22) * Math.PI * 2 + rnd(i) * 0.3, R = 260 + rnd(i + 3) * 420;
+    put(s, { x: Math.cos(ang) * R * a, y: Math.sin(ang) * R * a, o: t < 10.35 ? 0 : 1 - p(t, 10.9, 11.4) });
+  });
+  const wd = eio(p(t, 11.1, 11.55));
+  const word = $("s4word");
+  word.style.clipPath = `inset(-20% ${(1 - wd) * 100}% -20% 0)`;
+  put(word, { x: 150 + (1 - wd) * -80, y: -30, o: wd > 0 ? 1 : 0 });
+  const tag = "One payment, divided.", n = Math.floor(p(t, 11.65, 12.3) * tag.length);
+  $("s4tag").innerHTML = tag.slice(0, n) + (t > 11.6 && Math.floor(t * 4) % 2 === 0 ? '<span style="opacity:.8">|</span>' : "");
+  $("s4tag").style.transformOrigin = "left";
+  put($("s4tag"), { x: -40 + 0, y: 130, o: t > 11.6 ? 1 : 0 });
+  $("s4tag").style.transform = `translate(${-40 - 140}px, 130px)`;
+}
+
+function S5(t) {
+  if (!show("s5", t, 12.45, 16.62)) return;
+  wipeCircle($("s5"), t, 12.45, 0.45, 28, 50);
+  [...$("s5rings").children].forEach((r, i) => {
+    const a = eo(p(t, 12.5 + i * 0.08, 13.1 + i * 0.08));
+    put(r, { x: -400, s: 0.6 + 0.4 * a, o: a, r: (t - 12.4) * (i % 2 ? -1 : 1) * (40 - i * 6) });
+  });
+  const steps = [[12.6, "STEP 1", "Add up to 50 people", "people"], [13.95, "STEP 2", "Sign once.", "pen"], [15.3, "STEP 3", "Everyone's paid.", "check"]];
+  let cur = steps[0];
+  for (const s of steps) if (t >= s[0]) cur = s;
+  const idx = steps.indexOf(cur), a = cur[0], next = steps[idx + 1]?.[0] ?? 99;
+  const icon = $("s5icon");
+  if (icon.dataset.k !== cur[3]) { icon.innerHTML = ICONS[cur[3]]; icon.dataset.k = cur[3]; }
+  const flip = idx === 0 ? back(p(t, 12.6, 13.0)) : 1;
+  const sx = idx === 0 ? 1 : Math.abs(Math.cos(Math.PI * clamp(1 - p(t, a - 0.12, a + 0.18))));
+  put($("s5disc"), { x: -400, s: flip, sx: flip * Math.max(sx, 0.02), sy: flip });
+  const i = eo(p(t, a, a + 0.32)), o = p(t, next - 0.18, next);
+  const L = $("s5label"), S = $("s5step");
+  L.textContent = cur[2]; S.textContent = cur[1];
+  L.style.transformOrigin = S.style.transformOrigin = "left";
+  L.style.transform = `translate(-180px,-50%) translate(0,${(1 - i) * 70 - o * 70 + 30}px)`; L.style.opacity = i * (1 - o); L.style.filter = `blur(${(1 - i) * 12 + o * 10}px)`;
+  S.style.transform = `translate(-180px,-50%) translate(0,${-80 + (1 - i) * 40}px)`; S.style.opacity = i * (1 - o);
+  $("s5").style.transform = `scale(${1 + 0.04 * p(t, 12.45, 16.6)})`;
+}
+
+function S6(t) {
+  if (!show("s6", t, 16.5, 20.05)) return;
+  wipeUp($("s6"), t, 16.5, 0.42);
+  const tin = back(p(t, 16.65, 17.05));
+  const flow = eio(p(t, 17.6, 18.65));
+  put($("s6total"), { y: -290 + (1 - tin) * -200, s: 0.9 + 0.1 * tin, o: p(t, 16.65, 16.8) });
+  $("s6amt").textContent = fmt(1000 * (1 - flow));
+  $("s6lbl").textContent = flow >= 1 ? "All paid ✓" : "Total to split";
+  const recEls = $("s6recs").children;
+  geo.recs.forEach((r, k) => {
+    const a = back(p(t, 17.0 + k * 0.12, 17.45 + k * 0.12));
+    const el = recEls[k];
+    put(el, { x: geo.recX[k] - 960, y: 270 + (1 - a) * 260, o: p(t, 17.0 + k * 0.12, 17.15 + k * 0.12) });
+    el.querySelector(".amt").textContent = fmt(r[3] * flow);
+    const c = back(p(t, 18.62 + k * 0.1, 18.95 + k * 0.1));
+    el.querySelector(".chk").style.transform = `scale(${t < 18.62 + k * 0.1 ? 0 : c})`;
+  });
+  geo.paths.forEach((pth, k) => {
+    const L = pth.getTotalLength();
+    pth.style.strokeDasharray = `${L}`;
+    pth.style.strokeDashoffset = String(L * (1 - eio(p(t, 17.3, 17.8))));
+  });
+  geo.dots.forEach(([k, j, c]) => {
+    const pth = geo.paths[k], L = pth.getTotalLength();
+    const u = (t - 17.6 - j * 0.22) / 0.55;
+    if (u < 0 || u > 1 || t > 18.75) { c.setAttribute("opacity", 0); return; }
+    const pt = pth.getPointAtLength(L * eio(u));
+    c.setAttribute("cx", pt.x); c.setAttribute("cy", pt.y); c.setAttribute("opacity", 1);
+  });
+  $("s6svg").style.opacity = 1 - p(t, 18.75, 19.0);
+  const cap = eo(p(t, 19.0, 19.35));
+  put($("s6cap"), { y: 0 + (1 - cap) * 40, o: cap, blur: (1 - cap) * 10 });
+}
+
+function S7(t) {
+  const panels = [["s7a", "s7at", 19.95, 20.95, "50", "c"], ["s7b", "s7bt", 20.85, 21.85, "1", "dl"], ["s7c", "s7ct", 21.75, 22.75, "24", "dr"], ["s7d", "s7dt", 22.65, 23.6, "0", "u"]];
+  panels.forEach(([id, tid, a, b, val, w], i) => {
+    if (!show(id, t, a, b)) return;
+    const el = $(id);
+    if (w === "c") wipeCircle(el, t, a, 0.35, 50, 50);
+    if (w === "dl") wipeCircle(el, t, a, 0.35, 0, 100);
+    if (w === "dr") wipeCircle(el, t, a, 0.35, 100, 0);
+    if (w === "u") wipeUp(el, t, a, 0.35);
+    const k = eo(p(t, a + 0.05, a + 0.4));
+    put($(tid), { s: lerp(1.25, 1, k) + 0.03 * p(t, a, b), o: k, blur: (1 - k) * 14 });
+    const num = $(tid).querySelector(".num");
+    const land = a + 0.5;
+    if (t < land) {
+      const v = parseInt(val, 10);
+      // Counts up only for "up to" limits; single digits never show another value (no "8 admin keys" frame).
+      num.textContent = v >= 10 ? String(Math.max(1, Math.round(v * eo(p(t, a, land))))) : val;
+      const dq = eo(p(t, a, land));
+      num.style.filter = `blur(${v >= 10 ? 2 : (1 - dq) * 10}px)`;
+      num.style.transform = v >= 10 ? "none" : `translateY(${(1 - dq) * -120}px)`;
+    } else {
+      num.textContent = val; num.style.filter = "none";
+      num.style.transform = `scale(${1 + 0.15 * (1 - eo(p(t, land, land + 0.25)))})`;
+    }
+  });
+}
+
+function S8(t) {
+  if (!show("s8", t, 23.5, 27.05)) return;
+  wipeSide($("s8"), t, 23.5, 0.4, true);
+  const l = (d) => eo(p(t, 23.65 + d, 24.05 + d));
+  [["s8l1", 0, -210], ["s8l2", 0.12, -60], ["s8l3", 0.3, 110]].forEach(([id, d, y]) => {
+    const k = l(d), el = $(id);
+    el.style.transform = `translate(-860px,-50%) translate(${(1 - k) * -60}px,${y}px)`; el.style.opacity = k; el.style.filter = `blur(${(1 - k) * 10}px)`;
+  });
+  const c = back(p(t, 23.8, 24.3));
+  put($("s8cal"), { x: 470, y: 20 + (1 - c) * 300, r: -3 + (1 - c) * 8, o: p(t, 23.8, 23.95) });
+  const bk = back(p(t, 24.1, 24.5));
+  const pings = [24.6, 25.2, 25.8, 26.4];
+  let ping = 0; pings.forEach((pt) => { ping = Math.max(ping, 1 - p(t, pt, pt + 0.25)) * (t >= pt ? 1 : 0) || ping; });
+  put($("s8badge"), { x: 300, y: -350, s: (t < 24.1 ? 0 : bk) * (1 + 0.06 * ping), r: -5 });
+  [...$("s8cal").querySelectorAll(".row")].forEach((row, i) => {
+    const st = row.querySelector(".st"), on = t >= pings[i];
+    st.textContent = on ? "Paid ✓" : "Scheduled";
+    st.style.background = on ? "#641532" : "#f8f3f4"; st.style.color = on ? "#fff" : "#6b5d62";
+    st.style.transform = `scale(${on ? back(p(t, pings[i], pings[i] + 0.3)) : 1})`;
+    row.style.background = on ? `rgba(244,232,236,${0.9 * (1 - p(t, pings[i] + 0.1, pings[i] + 0.6))})` : "transparent";
+  });
+}
+
+function S9(t) {
+  if (!show("s9", t, 26.95, 29.62)) return;
+  wipeCircle($("s9"), t, 26.95, 0.45, 33, 50);
+  const g = $("s9globe"), cx = 520, cy = 540, R = 300 * (0.85 + 0.15 * eo(p(t, 27.0, 27.6))), rot = t * 0.9;
+  let s = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#f8f3f4" stroke="#641532" stroke-width="5"/>`;
+  for (let i = 0; i < 6; i++) { const th = rot + (i * Math.PI) / 6; s += `<ellipse cx="${cx}" cy="${cy}" rx="${Math.abs(Math.cos(th)) * R}" ry="${R}" fill="none" stroke="#641532" stroke-opacity=".55" stroke-width="3"/>`; }
+  for (const lat of [-60, -30, 0, 30, 60]) { const y = cy + R * Math.sin((lat * Math.PI) / 180), rx = R * Math.cos((lat * Math.PI) / 180); s += `<ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${rx * 0.12}" fill="none" stroke="#641532" stroke-opacity=".4" stroke-width="3"/>`; }
+  const orx = R * 1.38, ory = R * 0.4, oa = t * 2.2;
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${orx}" ry="${ory}" transform="rotate(-18 ${cx} ${cy})" fill="none" stroke="#b85a76" stroke-width="3" stroke-dasharray="10 14"/>`;
+  const ox = Math.cos(oa) * orx, oy = Math.sin(oa) * ory, ang = (-18 * Math.PI) / 180;
+  const nx = cx + ox * Math.cos(ang) - oy * Math.sin(ang), ny = cy + ox * Math.sin(ang) + oy * Math.cos(ang);
+  s += `<g transform="translate(${nx - 38} ${ny - 38})"><rect width="76" height="76" rx="22" fill="#641532"/><g transform="translate(16 16) scale(0.0859)"><path fill="#F4E8EC" d="${D}"/></g></g>`;
+  g.innerHTML = s;
+  g.style.opacity = eo(p(t, 27.0, 27.4));
+  const a = eo(p(t, 27.3, 27.7)), b = eo(p(t, 27.45, 27.9));
+  $("s9a").style.transform = `translate(40px,-50%) translate(${(1 - a) * 80}px,-110px)`; $("s9a").style.opacity = a;
+  $("s9b").style.transform = `translate(30px,-50%) translate(${(1 - b) * 80}px,30px)`; $("s9b").style.opacity = b; $("s9b").style.filter = `blur(${(1 - b) * 10}px)`;
+}
+
+function S10(t) {
+  if (!show("s10", t, 29.5, 34.1)) return;
+  wipeCircle($("s10"), t, 29.5, 0.4, 50, 50);
+  const out = eio(p(t, 30.95, 31.3));
+  const a = expo(p(t, 29.6, 29.95)), b = expo(p(t, 30.1, 30.45));
+  put($("s10a"), { y: -110 - out * 120, s: lerp(1.5, 1, a), o: a * (1 - out), blur: (1 - a) * 18 + out * 14 });
+  put($("s10b"), { y: 110 - out * 120, s: lerp(1.5, 1, b), o: b * (1 - out), blur: (1 - b) * 18 + out * 14 });
+  $("s10dash").style.width = 150 * eo(p(t, 30.2, 30.6)) + "px";
+  const lk = eo(p(t, 31.15, 31.6));
+  put($("s10lock"), { y: -120 + (1 - lk) * 60, s: 0.9 + 0.1 * lk, o: lk, blur: (1 - lk) * 14 });
+  const bt = back(p(t, 31.55, 31.95));
+  const press = t > 32.45 && t < 32.6 ? 0.93 : 1 + 0.05 * (1 - p(t, 32.6, 32.95)) * (t >= 32.6 ? 1 : 0);
+  put($("s10btn"), { y: 200, s: (t < 31.55 ? 0 : bt) * press });
+  [...$("s10rings").children].forEach((r, i) => {
+    const q = p(t, 32.5 + i * 0.12, 33.3 + i * 0.12);
+    put(r, { y: 200, s: 1 + eo(q) * 1.6, o: q <= 0 || q >= 1 ? 0 : 0.7 * (1 - q) });
+  });
+  [...$("s10sparks").children].forEach((s, i) => {
+    const q = eo(p(t, 32.5, 33.2)), ang = (i / 18) * Math.PI * 2, R = 330 + rnd(i) * 180;
+    put(s, { x: Math.cos(ang) * R * q * 1.3, y: 200 + Math.sin(ang) * R * q * 0.75, r: q * 180, o: t < 32.5 ? 0 : 1 - p(t, 32.9, 33.4) });
+  });
+  const ci = eio(p(t, 31.8, 32.4));
+  const cx = lerp(1750, 1030, ci), cy = lerp(1080, 770, ci);
+  const cur = $("s10cur");
+  cur.style.transform = `translate(${cx}px,${cy}px) scale(${t > 32.45 && t < 32.6 ? 0.82 : 1})`;
+  cur.style.opacity = t < 31.8 ? 0 : 1 - p(t, 33.1, 33.4);
+  $("s10").style.transform = `scale(${1 + 0.03 * p(t, 31.0, 34)})`;
+}
+
+function render(t) {
+  S1(t); S2(t); S3(t); S4(t); S5(t); S6(t); S7(t); S8(t); S9(t); S10(t);
+  $("fade").style.opacity = p(t, 33.6, 34.0);
+}
+
+// real-time preview: press Space
+let playing = false, t0 = 0;
+window.addEventListener("keydown", (e) => { if (e.code === "Space") { playing = !playing; t0 = performance.now(); loop(); } });
+function loop() { if (!playing) return; const t = ((performance.now() - t0) / 1000) % DURATION; render(t); requestAnimationFrame(loop); }
+window.ready = document.fonts.ready.then(() => { init(); render(0); return true; });
+window.render = render;
+window.DURATION = DURATION;
+</script>
+</body>
+</html>
