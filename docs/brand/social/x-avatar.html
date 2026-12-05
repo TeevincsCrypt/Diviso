@@ -1,0 +1,12 @@
+<!doctype html>
+<!-- Diviso X/Twitter profile photo. Render at 400x400 (X crops it to a circle). ?v=dark for the wine version. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800}
+html,body{margin:0}
+.a{width:400px;height:400px;display:flex;align-items:center;justify-content:center;background:#F4E8EC}
+.a.dark{background:radial-gradient(120% 120% at 20% 0%,rgb(255 255 255/.14),transparent 55%),linear-gradient(135deg,#7d2242,#4f1028)}
+svg{width:200px;height:200px;margin-left:6px}
+</style></head><body>
+<div class="a" id="a"><svg viewBox="0 0 512 512"><path id="d" fill="#641532" d="M11 503 V9 H306 C320.5 11 326 12 341.5 15 L428 79 C474 113 501 158 500 216 V304.5 C502 344 480 388 450 415 L338 488 C324 497 308 501 292 503 H56.5 C42 499 38.5 500.5 42.5 487.5 L116 413 C137 402 142 398 166 397 H298 C345 396 386 355 387.5 309.5 V204.5 C382 159.5 350 125.5 309 121 H43.5 L108 167 V402.5Z"/></svg></div>
+<script>if(location.search.includes("dark")){a.classList.add("dark");d.setAttribute("fill","#F4E8EC")}</script>
+</body></html>

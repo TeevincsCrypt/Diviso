@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- Diviso X/Twitter header. Render at 1500x500. Bottom-left (x<380, y>330) is kept clear: the profile photo covers it. -->
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:Manrope;src:url(fonts/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+html,body{margin:0}
+*{box-sizing:border-box}
+.b{position:relative;width:1500px;height:500px;overflow:hidden;font-family:Inter,sans-serif;color:#fff;
+  background:radial-gradient(90% 140% at 10% 0%,rgb(255 255 255/.13),transparent 55%),linear-gradient(135deg,#7d2242,#4f1028)}
+.ring{position:absolute;border:1.5px solid rgb(255 255 255/.1);border-radius:50%}
+.copy{position:absolute;left:110px;top:78px}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#ecc9d3}
+h1{margin:22px 0 0;font-family:Manrope,sans-serif;font-weight:800;font-size:68px;line-height:1;letter-spacing:-.045em}
+h1 .dash{display:inline-block;width:56px;height:6px;border-radius:3px;background:#fff;vertical-align:middle;margin:0 18px 10px 0}
+h1 em{font-style:normal;color:#ecc9d3}
+.phone{position:absolute;left:880px;top:62px;width:300px;transform:rotate(-7deg);background:#1f1418;border-radius:46px;padding:11px;box-shadow:0 50px 90px -30px rgb(20 2 10/.7)}
+.screen{background:#fff;border-radius:36px;overflow:hidden;color:#1f1418;padding:14px 18px 22px}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:600;padding:0 8px}
+.notch{width:72px;height:18px;border-radius:9px;background:#1f1418}
+.row{display:flex;align-items:center;justify-content:space-between}
+.title{display:flex;align-items:center;gap:8px;font-family:Manrope;font-weight:800;font-size:16px;margin-top:16px}
+.total{margin-top:14px;border-radius:24px;padding:18px;color:#fff;background:radial-gradient(120% 140% at 15% 0%,rgb(255 255 255/.12),transparent 55%),linear-gradient(135deg,#7d2242,#4f1028)}
+.total small{font-size:11px;color:#f6e6eb}
+.total b{display:block;font-family:Manrope;font-weight:800;font-size:36px;letter-spacing:-.03em}
+.chip{font-size:11px;border-radius:99px;background:rgb(255 255 255/.15);padding:3px 9px}
+.lbl{margin:16px 4px 8px;font-size:10px;font-weight:700;letter-spacing:.14em;color:#6b5d62}
+.rec{display:flex;align-items:center;gap:10px;background:#f8f3f4;border-radius:16px;padding:9px 11px;margin-bottom:8px}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+.rec .n{flex:1;font-size:12px;font-weight:600}.rec .n i{display:block;font-style:normal;font-size:10px;color:#6b5d62;font-weight:400}
+.rec .v{font-size:12px;font-weight:700}
+.card{position:absolute;left:1090px;top:250px;width:330px;height:190px;transform:rotate(9deg);border-radius:30px;padding:24px;overflow:hidden;
+  background:linear-gradient(135deg,#b85a76,#641532 55%,#3a0b1d);box-shadow:0 40px 70px -25px rgb(20 2 10/.75)}
+.card .paid{font-size:13px;font-weight:600;border-radius:99px;background:rgb(255 255 255/.18);padding:5px 12px}
+.card p{margin:16px 0 2px;font-size:13px;color:#ecc9d3}
+.card b{font-family:Manrope;font-weight:800;font-size:28px}
+.card .wm{position:absolute;left:16px;bottom:-30px;font-family:Manrope;font-weight:800;font-size:92px;letter-spacing:-.06em;color:rgb(255 255 255/.14);line-height:1}
+</style></head><body>
+<div class="b">
+  <div class="ring" style="width:520px;height:520px;left:-180px;top:-300px"></div>
+  <div class="ring" style="width:640px;height:640px;left:1020px;top:180px"></div>
+  <div class="ring" style="width:300px;height:300px;left:640px;top:-170px"></div>
+  <div class="copy">
+    <div class="eyebrow"><svg width="22" height="22" viewBox="0 0 40 40" fill="none" stroke="#ecc9d3" stroke-width="3" stroke-linecap="round"><path d="M20 4v12M20 24v12M4 20h12M24 20h12"/></svg>Stablecoin payouts on QDay Aevum</div>
+    <h1>Split Payments<br>For Every Team<br><span class="dash"></span>In <em>One Move.</em></h1>
+  </div>
+  <div class="phone"><div class="screen">
+    <div class="status"><span>9:41</span><span class="notch"></span><span>●●▬</span></div>
+    <div class="row"><div class="title"><svg width="22" height="22" viewBox="0 0 512 512"><path fill="#641532" d="M11 503 V9 H306 C320.5 11 326 12 341.5 15 L428 79 C474 113 501 158 500 216 V304.5 C502 344 480 388 450 415 L338 488 C324 497 308 501 292 503 H56.5 C42 499 38.5 500.5 42.5 487.5 L116 413 C137 402 142 398 166 397 H298 C345 396 386 355 387.5 309.5 V204.5 C382 159.5 350 125.5 309 121 H43.5 L108 167 V402.5Z"/></svg>Team payroll</div></div>
+    <div class="total"><small>Total to split</small><b>1,000.00</b><div class="row"><small>4 people</small><span class="chip">1 transaction</span></div></div>
+    <div class="lbl">RECIPIENTS</div>
+    <div class="rec"><span class="av" style="background:#f6e6eb;color:#4f1028">DS</span><span class="n">Design<i>40%</i></span><span class="v">400.00</span></div>
+    <div class="rec"><span class="av" style="background:#fef3c7;color:#78350f">EN</span><span class="n">Engineering<i>35%</i></span><span class="v">350.00</span></div>
+    <div class="rec"><span class="av" style="background:#d1fae5;color:#064e3b">OP</span><span class="n">Operations<i>15%</i></span><span class="v">150.00</span></div>
+    <div class="rec"><span class="av" style="background:#e0f2fe;color:#0c4a6e">MK</span><span class="n">Marketing<i>10%</i></span><span class="v">100.00</span></div>
+  </div></div>
+  <div class="card">
+    <div class="row"><svg width="38" height="38" viewBox="0 0 512 512"><path fill="#F4E8EC" d="M11 503 V9 H306 C320.5 11 326 12 341.5 15 L428 79 C474 113 501 158 500 216 V304.5 C502 344 480 388 450 415 L338 488 C324 497 308 501 292 503 H56.5 C42 499 38.5 500.5 42.5 487.5 L116 413 C137 402 142 398 166 397 H298 C345 396 386 355 387.5 309.5 V204.5 C382 159.5 350 125.5 309 121 H43.5 L108 167 V402.5Z"/></svg><span class="paid">Paid ✓</span></div>
+    <p>Receipt · 4 recipients · 1 transaction</p>
+    <b>1,000.00</b>
+    <div class="wm">DIVISO</div>
+  </div>
+</div>
+</body></html>
