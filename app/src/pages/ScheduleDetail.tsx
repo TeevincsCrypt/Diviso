@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAccount } from "wagmi";
-import { zeroHash, type Address } from "viem";
+import { getAbiItem, zeroHash, type AbiEvent, type Address, type Hash } from "viem";
 import { DivisoScheduler, ReputationRegistryUpgradeable } from "../generated/contracts";
 import { useContracts, useDiviso, useErc8004 } from "../hooks/useDiviso";
 import { useRead } from "../hooks/useReads";
+import { getLogsNewestFirst } from "../lib/logs";
 import { useTx } from "../hooks/useTx";
 import { useKeeper } from "../hooks/useKeeper";
 import { creationTx, executionTxs, getSchedule, scheduleStatus, type ScheduleView } from "../lib/views";
@@ -18,6 +19,34 @@ const STATUS_TONE = { due: "amber", upcoming: "wine", completed: "green", cancel
 const STATUS_LABEL = { due: "Payment due", upcoming: "Active", completed: "Completed", cancelled: "Cancelled" } as const;
 /** A keeper execution within this many seconds of the due time counts as on time (GitHub cron runs every 5 min, often later). */
 const ON_TIME_SECONDS = 15 * 60;
+const newFeedbackEvent = getAbiItem({ abi: ReputationRegistryUpgradeable.abi, name: "NewFeedback" }) as AbiEvent;
+
+/**
+ * The payer's existing rating of the keeper for THIS schedule, read from chain: NewFeedback logs from this payer
+ * for the keeper's agent id, since the schedule's first keeper release, whose endpoint is this schedule's page.
+ */
+function useExistingRating(s: ScheduleView, keeperWallet: Address, agentId: bigint | undefined, reputation: Address | undefined) {
+  const firstKeeperBlock = s.executions.find((e) => sameAddr(e.executor, keeperWallet))?.blockNumber;
+  return useRead(
+    ["rating", reputation, agentId?.toString(), s.payer, s.id.toString(), firstKeeperBlock?.toString()],
+    async (client) => {
+      const logs = await getLogsNewestFirst(client, {
+        address: reputation!,
+        event: newFeedbackEvent,
+        args: { agentId, clientAddress: s.payer },
+        fromBlock: firstKeeperBlock!,
+      });
+      for (const l of logs) {
+        const a = (l as unknown as { args: { value: bigint; valueDecimals: number; tag2: string; endpoint: string } }).args;
+        if (a.tag2 === "diviso" && a.endpoint.endsWith(`/s/${s.id}`)) {
+          return { hash: l.transactionHash as Hash, stars: Number(a.value) / 10 ** a.valueDecimals };
+        }
+      }
+      return null;
+    },
+    { enabled: !!reputation && agentId !== undefined && firstKeeperBlock !== undefined },
+  );
+}
 
 function RateKeeper({ s, keeperWallet }: { s: ScheduleView; keeperWallet: Address }) {
   const { chain } = useDiviso();
@@ -28,12 +57,16 @@ function RateKeeper({ s, keeperWallet }: { s: ScheduleView; keeperWallet: Addres
   const key = `diviso:rated:${chain.id}:${s.id}`;
   const [rated, setRated] = useState<string | undefined>(() => getJSON<string | undefined>(key, undefined));
   const [stars, setStars] = useState(5);
+  const existing = useExistingRating(s, keeperWallet, erc?.keeperAgentId, erc?.reputation);
   if (!erc || erc.keeperAgentId === undefined) return null;
   const keeperRuns = s.executions.map((e, i) => ({ e, due: s.dueTimes[i] })).filter(({ e }) => sameAddr(e.executor, keeperWallet));
   if (keeperRuns.length === 0 || !sameAddr(address, s.payer)) return null;
   const onTime = keeperRuns.every(({ e, due }) => BigInt(e.timestamp) - due <= BigInt(ON_TIME_SECONDS));
   const tag1 = onTime ? "on-time" : "late";
   const isOwner = sameAddr(address, keeper.data?.owner);
+  // Once a rating transaction is on its way (or confirmed), never offer the form again: no double ratings.
+  const inFlight = !!tx.state.hash && ["pending", "slow", "success"].includes(tx.state.phase);
+  const onChain = existing.data ?? undefined;
 
   const submit = async () => {
     const r = await tx.send({
@@ -46,6 +79,7 @@ function RateKeeper({ s, keeperWallet }: { s: ScheduleView; keeperWallet: Addres
       setJSON(key, r.transactionHash);
       setRated(r.transactionHash);
       void keeper.refetch();
+      void existing.refetch();
     }
   };
 
@@ -56,10 +90,16 @@ function RateKeeper({ s, keeperWallet }: { s: ScheduleView; keeperWallet: Addres
         The keeper released {keeperRuns.length} of your payments ({onTime ? "all within 15 minutes of the due time" : "at least one more than 15 minutes late"}). Your rating
         is written to its ERC-8004 reputation on chain, tagged “{tag1}”.
       </p>
-      {rated ? (
+      {onChain ? (
+        <p className="mt-3 text-sm text-emerald-800">
+          ✓ You rated this {onChain.stars}/5: <TxLink hash={onChain.hash} />
+        </p>
+      ) : rated ? (
         <p className="mt-3 text-sm text-emerald-800">
           ✓ Thanks, rating recorded: <TxLink hash={rated} />
         </p>
+      ) : inFlight ? null : existing.isLoading ? (
+        <p className="mt-3 text-sm text-muted">Checking for an earlier rating…</p>
       ) : isOwner ? (
         <div className="mt-3">
           <Notice tone="warn">This wallet owns the keeper agent. ERC-8004 doesn't allow rating your own agent; rate from the payer wallet.</Notice>
