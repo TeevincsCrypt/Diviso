@@ -1,0 +1,19 @@
+[
+ ["intro",   "This is Diviso. Pay everyone, in one move, on Q Day Aevum."],
+ ["landing", "Payroll, contributor rewards, shared bills. They all need the same thing: one amount, split exactly, and paid to many people. Diviso does it in a single transaction."],
+ ["connect", "Connect a wallet. I'm using Rabby, on Aevum testnet."],
+ ["form",    "Pay now. Name the payment, and set the total: one T U S D eight."],
+ ["addrs",   "Add up to fifty recipients. Here, four people."],
+ ["labels",  "Label each one, and set their share. Twenty five percent each. Then save them as a team, to reuse later."],
+ ["review",  "The review shows exactly what every person gets, before you sign. And you approve exactly one T U S D eight. Never an unlimited allowance."],
+ ["wallet",  "Two confirmations in the wallet. Approve the exact amount, then pay."],
+ ["receipt", "Done. Four people paid, in one transaction, with a receipt anyone can open and share."],
+ ["explorer","And it's real. On the Aevum explorer: success, and four transfers of zero point two five each."],
+ ["part2",   "Now, payroll that pays itself."],
+ ["sched",   "Schedule a payment. Load the saved team, set the amount, and pick when it's due. This one is due in under a minute."],
+ ["deposit", "The deposit goes into the Diviso Scheduler contract. It can only ever go to these recipients, and you can cancel any time to get the unpaid part back."],
+ ["wait",    "Now I don't touch anything. The payment is upcoming. And now, it's due."],
+ ["paid",    "Paid. The Diviso Keeper released it sixteen seconds after it was due. Nobody pressed a button."],
+ ["agent",   "The keeper is an E R C eight thousand four agent on Aevum, agent number zero. It has no special powers. Anyone could release a due payment. Its track record and ratings live on chain."],
+ ["outro",   "Diviso. Exact splits, scheduled payouts, and an on chain keeper. Live on Q Day Aevum testnet."]
+]
