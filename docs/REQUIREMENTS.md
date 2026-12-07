@@ -6,12 +6,12 @@ Status key: ✅ done in this repo · ⏳ needs the owner's wallet / accounts (st
 
 | Requirement | Status | Where |
 |---|---|---|
-| Public GitHub repository | ⏳ make public (DEPLOYMENT Part B) | https://github.com/TeevincsCrypt/Diviso |
-| Aevum integration: smart contracts | ✅ code · ⏳ deploy | `contracts/src`, deployed from `/deploy` on chain 44005 |
-| Aevum integration: ERC-8004 | ✅ code · ⏳ deploy + register | Identity + Reputation registries, keeper agent, ratings ([ERC8004.md](ERC8004.md)) |
+| Public GitHub repository | ✅ public | https://github.com/TeevincsCrypt/Diviso |
+| Aevum integration: smart contracts | ✅ deployed | DivisoDistributor `0x0dD97a8C7Dc1F143f682BD5c306BF00efc9396B9`, DivisoScheduler `0x2B11046150CdC42A94C13B897bE3832265bD9f47` on chain 44005 ([TESTNET_PROOF.md](TESTNET_PROOF.md)) |
+| Aevum integration: ERC-8004 | ✅ deployed · keeper registered as agent #0 · rated on chain | Identity + Reputation registries, keeper agent, ratings ([ERC8004.md](ERC8004.md)) |
 | Aevum integration: QDay assets/dapps | ✅ | tUSD8 (official test stablecoin, EIP-2612 permit), Multicall3, faucet links, explorer links |
-| Live deployment | ⏳ Vercel (DEPLOYMENT Part C) | |
-| Demo video 3–5 min (top 5) | ⏳ | script in [DEMO_SCRIPT.md](DEMO_SCRIPT.md) |
+| Live deployment | ✅ | https://usediviso.vercel.app |
+| Demo video 3–5 min (top 5) | ✅ 2:16 demo · ⏳ 3–5 min cut if in the top 5 | [brand/demo](brand/demo/README.md), script in [DEMO_SCRIPT.md](DEMO_SCRIPT.md) |
 | Docs: problem, architecture, workflows, tech | ✅ | [README](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md) (flowcharts), [KEEPER.md](KEEPER.md), [ERC8004.md](ERC8004.md) |
 | Verified source code | ✅ reproducible build · explorer verification unavailable | The Aevum explorer verifier is broken (per the starter kit), so the contracts build byte-for-byte reproducibly and `/deploy` + `verify-txs` compare deployed code with this repo ([TESTING.md](TESTING.md#reproducible-bytecode)). Link the exact commit in the submission. |
 | Code written during the build window (16 Nov–11 Dec) | ✅ | git history; third-party code listed in [NOTICE.md](../NOTICE.md) |
