@@ -1,7 +1,6 @@
 # Aevum testnet proof
 
-**Status (7 Dec 2026): contracts deployed, the Diviso Keeper registered, a Pay now and a keeper-released schedule done, all checked on chain 44005.** The
-remaining demo transactions are still to come. This page lists only transactions that have been checked on chain with `scripts/verify-txs.ts` (read-only);
+**Status (7 Dec 2026): contracts deployed, the Diviso Keeper registered, a Pay now, a keeper-released schedule and a rating done, all checked on chain 44005.** This page lists only transactions that have been checked on chain with `scripts/verify-txs.ts` (read-only);
 a row stays empty until then.
 
 Wallets: payer / deployer `0x1bb2Bf0eD3f218E29039432F0494380f892AfCB0`, keeper `0xBcAF4B9516889e40Fae86D47FD1351a2bf4549Ea`.
@@ -36,9 +35,9 @@ Read back on chain after deployment (7 Dec 2026):
 | 2b | Pay now: "December Salary", 1 tUSD8 to 4 recipients in one transaction (`distribute`), block 5107365 | [`0xbba328cb…7d41b5`](https://explorer-test.qday.info/tx/0xbba328cb0496346bcdb118758255e19a0bb6731a8718058d9ea0ecc0647d41b5) | payer | ✓ `Distributed` id 1, 4 × 2500 bps, 4 `Transfer`s of 0.25 tUSD8 |
 | 3 | Create schedule #2 "December Salary": 1 payment of 0.4 tUSD8 to 4 recipients, due 11:53:00 UTC, block 5108935 | [`0x30210af8…5881dc`](https://explorer-test.qday.info/tx/0x30210af84b1c021590b126745d225bc3cfa7db92a3c8a4435adb1b7c435881dc) | payer | ✓ `ScheduleCreated` id 2, deposit `Transfer` of 0.4 tUSD8 into the DivisoScheduler |
 | 4 | Diviso Keeper releases schedule #2 (`execute`), 12:07:24 UTC, block 5109898 | [`0x55c469ac…d1a2bd`](https://explorer-test.qday.info/tx/0x55c469ac2231ae9d7d7cb94535746d88784300d8f4ac93dd484a5724f6d1a2bd) | keeper wallet, [GitHub Actions run](https://github.com/TeevincsCrypt/Diviso/actions/runs/47816769223) | ✓ legacy tx, `ScheduledPaymentExecuted` id 2, executor = keeper (agent #0), 4 `Transfer`s of 0.1 tUSD8 |
-| 5 | Payer rates the keeper (`giveFeedback`) | – | payer | – |
+| 5 | Payer rates the Diviso Keeper 5/5 for schedule #2, block 5110582 | [`0x40cfd5ac…722c16`](https://explorer-test.qday.info/tx/0x40cfd5acd9488049766452931dbd84624d8f73ec360fc3c37ea9448445722c16) | payer | ✓ `NewFeedback` agentId 0, value 5, tag1 "on-time", tag2 "diviso", endpoint https://usediviso.vercel.app/s/2. (An identical 5/5 was also sent a minute earlier in [`0x339ad9df…bac3bd`](https://explorer-test.qday.info/tx/0x339ad9df5e25cf85bb10180ab1f92a8e86b84d60099c99b375251f7669bac3bd), block 5110527, feedbackIndex 1.) |
 
-Rows 2a, 2b and 3 went out as type-2 (EIP-1559) transactions although the app asks the wallet for legacy ones: the
+Rows 2a, 2b, 3 and 5 went out as type-2 (EIP-1559) transactions although the app asks the wallet for legacy ones: the
 wallet most likely chose the type, and Aevum accepted both. The keeper signs its own transactions and sends legacy ones.
 
 ## How to check any row yourself
