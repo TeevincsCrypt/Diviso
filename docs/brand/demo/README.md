@@ -1,5 +1,13 @@
 # Diviso product demo
 
+Two cuts:
+
+- `diviso-demo-long-1080p.mp4`: **4:52**, the full walkthrough for judging (the challenge asks the top 5 for 3–5 minutes).
+  Captions: `diviso-demo-long.en.srt`. Built from `long/` (see below).
+- `diviso-demo-1080p.mp4`: 2:16, the short cut for social posts.
+
+## Short cut
+
 `diviso-demo-1080p.mp4`: 2:16, 1920×1080, 30 fps, H.264 + AAC. `diviso-demo.en.srt`: the same captions as a
 separate file, for YouTube or X uploads.
 
@@ -28,3 +36,19 @@ Fast-forwarded parts carry a "▶▶ N×" badge. Nothing is re-enacted or mocked
   Inter; OFL) and the Diviso mark.
 
 The raw recordings are not in the repo. The two scripts expect them at the paths set at the top of each file.
+
+## Long cut (4:52)
+
+Same recordings, voice, music and pipeline as the short cut, with longer narration (so the footage plays slower) and
+these extra sections:
+
+| Section | What's on screen |
+|---|---|
+| The problem | A card: paying 4 people means 4 transfers, 4 fees, no shared receipt |
+| Keeper release on the explorer | Screenshot of the Aevum explorer page for `0x3742dd79…d747a8`: from the keeper wallet `0xBcAF…49Ea` to the DivisoScheduler, 4 × 0.1 tUSD8 (checked against the tx receipt logs) |
+| Schedule #3 in Diviso | Screenshot of https://usediviso.vercel.app/s/3: Completed, 1 of 1 paid, 0 in escrow, released by the Diviso Keeper |
+| Keeper profile | Screenshot of https://usediviso.vercel.app/agent: ERC-8004 agent #0, track record, 5.00/5 from 2 ratings |
+| Safety, under the hood | Cards with the contract properties and test results from [SECURITY.md](../../SECURITY.md) and [TESTING.md](../../TESTING.md) |
+
+The three page screenshots were taken on 7 Dec 2026 with `long/shoot.cjs` and `long/shoot2.cjs` (Playwright) and
+are in `long/pages/`. The camera moves over them; they are not edited.

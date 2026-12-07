@@ -1,0 +1,371 @@
+1
+00:00:00,620 --> 00:00:01,756
+This is Diviso.
+
+2
+00:00:01,766 --> 00:00:04,530
+Pay everyone, in one move, on QDay Aevum.
+
+3
+00:00:05,987 --> 00:00:10,192
+Today, paying a team in stablecoins means one transfer per person.
+
+4
+00:00:10,202 --> 00:00:13,295
+Four people means four transactions, four fees,
+
+5
+00:00:13,305 --> 00:00:17,335
+and four chances to send the wrong amount to the wrong address.
+
+6
+00:00:17,345 --> 00:00:19,887
+And nobody gets one clear receipt.
+
+7
+00:00:21,170 --> 00:00:22,535
+Diviso fixes that.
+
+8
+00:00:22,545 --> 00:00:25,342
+Payroll, contributor rewards, shared bills.
+
+9
+00:00:25,352 --> 00:00:28,894
+They all need the same thing: one amount, split exactly,
+
+10
+00:00:28,904 --> 00:00:30,612
+and paid to many people.
+
+11
+00:00:30,622 --> 00:00:33,400
+Diviso does it in a single transaction.
+
+12
+00:00:34,703 --> 00:00:35,713
+Let's try it.
+
+13
+00:00:35,723 --> 00:00:36,947
+Connect a wallet.
+
+14
+00:00:36,957 --> 00:00:39,094
+I'm using Rabby, on Aevum testnet.
+
+15
+00:00:39,104 --> 00:00:41,509
+If your wallet is on the wrong network,
+
+16
+00:00:41,519 --> 00:00:43,973
+Diviso offers to switch it to Aevum.
+
+17
+00:00:45,270 --> 00:00:46,706
+Part 1: pay now.
+
+18
+00:00:46,716 --> 00:00:50,845
+Give the payment a name, so everyone knows what it's for.
+
+19
+00:00:50,855 --> 00:00:55,260
+Then set the total: 1 tUSD8, the test stablecoin on Aevum.
+
+20
+00:00:56,570 --> 00:00:58,022
+Next, the recipients.
+
+21
+00:00:58,032 --> 00:01:00,404
+You can add up to 50 wallet addresses.
+
+22
+00:01:00,414 --> 00:01:02,400
+For this demo, four people.
+
+23
+00:01:03,703 --> 00:01:06,334
+Label each one, and set their share.
+
+24
+00:01:06,344 --> 00:01:09,226
+25% each, so everyone gets an equal cut.
+
+25
+00:01:09,236 --> 00:01:13,333
+Then save them as a team, so you can reuse it next time.
+
+26
+00:01:14,637 --> 00:01:18,904
+The review shows exactly what every person gets, before you sign.
+
+27
+00:01:18,914 --> 00:01:21,193
+And you approve exactly 1 tUSD8.
+
+28
+00:01:21,203 --> 00:01:23,302
+Never an unlimited allowance,
+
+29
+00:01:23,312 --> 00:01:27,127
+so the contract can never pull more than this payment.
+
+30
+00:01:28,437 --> 00:01:30,576
+Two confirmations in the wallet.
+
+31
+00:01:30,586 --> 00:01:32,726
+First, approve the exact amount.
+
+32
+00:01:32,736 --> 00:01:33,631
+Then, pay.
+
+33
+00:01:33,641 --> 00:01:35,554
+Where the token supports it,
+
+34
+00:01:35,564 --> 00:01:39,667
+Diviso can use a free permit signature instead of the approval.
+
+35
+00:01:40,970 --> 00:01:41,581
+Done.
+
+36
+00:01:41,591 --> 00:01:44,010
+Four people paid, in one transaction.
+
+37
+00:01:44,020 --> 00:01:48,076
+It's all or nothing: if any transfer failed, nobody would be paid.
+
+38
+00:01:48,086 --> 00:01:51,900
+And every payout gets a receipt anyone can open and share.
+
+39
+00:01:53,203 --> 00:01:54,549
+And it's real.
+
+40
+00:01:54,559 --> 00:01:59,503
+On the Aevum explorer: success, and four transfers of 0.25 each.
+
+41
+00:02:01,053 --> 00:02:03,153
+Now, payroll that pays itself.
+
+42
+00:02:04,437 --> 00:02:05,873
+Schedule a payment.
+
+43
+00:02:05,883 --> 00:02:09,690
+Load the saved team, set the amount, and pick when it's due.
+
+44
+00:02:09,700 --> 00:02:12,234
+A schedule can hold up to 24 payments.
+
+45
+00:02:12,244 --> 00:02:15,857
+This one has a single payment, due in under a minute.
+
+46
+00:02:17,170 --> 00:02:20,371
+The deposit goes into the Diviso Scheduler contract.
+
+47
+00:02:20,381 --> 00:02:22,918
+It can only ever go to these recipients,
+
+48
+00:02:22,928 --> 00:02:26,560
+and you can cancel any time to get the unpaid part back.
+
+49
+00:02:30,420 --> 00:02:32,114
+Now I don't touch anything.
+
+50
+00:02:32,124 --> 00:02:34,282
+No reminder, and no button to press.
+
+51
+00:02:34,292 --> 00:02:35,831
+The payment is upcoming.
+
+52
+00:02:35,841 --> 00:02:37,280
+And now, it's due.
+
+53
+00:02:40,320 --> 00:02:40,896
+Paid.
+
+54
+00:02:40,906 --> 00:02:44,303
+The Diviso Keeper released it 16 seconds after it was due.
+
+55
+00:02:44,313 --> 00:02:46,110
+Nobody pressed a button.
+
+56
+00:02:47,253 --> 00:02:51,256
+The keeper is an ERC-8004 agent on Aevum, agent #0.
+
+57
+00:02:51,266 --> 00:02:53,438
+It has no special powers.
+
+58
+00:02:53,448 --> 00:02:56,324
+Anyone could release a due payment.
+
+59
+00:02:56,334 --> 00:02:59,913
+Its track record and ratings live onchain.
+
+60
+00:03:01,253 --> 00:03:03,553
+Here's that release on the explorer.
+
+61
+00:03:03,563 --> 00:03:06,138
+It was signed by the keeper's own wallet,
+
+62
+00:03:06,148 --> 00:03:08,778
+and sent to the Diviso Scheduler contract.
+
+63
+00:03:08,788 --> 00:03:12,683
+The money went straight from the contract to the four recipients,
+
+64
+00:03:12,693 --> 00:03:13,508
+0.1 each.
+
+65
+00:03:13,518 --> 00:03:15,423
+The keeper never held it.
+
+66
+00:03:16,787 --> 00:03:20,038
+The schedule page in Diviso tells the same story.
+
+67
+00:03:20,048 --> 00:03:23,417
+Completed, 1 of 1 paid, and nothing left in escrow.
+
+68
+00:03:23,427 --> 00:03:27,983
+The timeline shows exactly who released the payment: the Diviso Keeper,
+
+69
+00:03:27,993 --> 00:03:30,387
+with a link to the transaction.
+
+70
+00:03:31,753 --> 00:03:34,728
+And this is the keeper's public profile.
+
+71
+00:03:34,738 --> 00:03:39,076
+Its identity is registered in the ERC-8004 registry on Aevum.
+
+72
+00:03:39,086 --> 00:03:43,488
+Its track record is read straight from the scheduler contract.
+
+73
+00:03:43,498 --> 00:03:47,381
+And after each payment, the payer can rate it onchain.
+
+74
+00:03:47,391 --> 00:03:49,213
+So far: 5 out of 5.
+
+75
+00:03:50,753 --> 00:03:51,361
+Part 3.
+
+76
+00:03:51,371 --> 00:03:53,423
+Built to be trusted with payroll.
+
+77
+00:03:54,887 --> 00:03:58,416
+The contracts have no owner, no admin keys and no fees,
+
+78
+00:03:58,426 --> 00:04:00,330
+and they can't be upgraded.
+
+79
+00:04:00,340 --> 00:04:03,115
+Approvals are always for the exact amount.
+
+80
+00:04:03,125 --> 00:04:07,524
+Each payment is capped at 50 people, and each schedule at 24 payments.
+
+81
+00:04:07,534 --> 00:04:10,599
+You can cancel any time, for an instant refund.
+
+82
+00:04:10,609 --> 00:04:13,848
+The keeper can only release payments that are due.
+
+83
+00:04:13,858 --> 00:04:17,017
+And every step leaves an audit trail onchain.
+
+84
+00:04:18,453 --> 00:04:22,983
+Under the hood: Solidity contracts built with Foundry, with 84 tests,
+
+85
+00:04:22,993 --> 00:04:25,464
+including fuzz and invariant tests.
+
+86
+00:04:25,474 --> 00:04:28,430
+Fork tests run against the real test token,
+
+87
+00:04:28,440 --> 00:04:31,819
+and a Slither scan found no high or medium issues.
+
+88
+00:04:31,829 --> 00:04:36,237
+The app is built with React, and the keeper runs on GitHub Actions.
+
+89
+00:04:36,247 --> 00:04:39,473
+It's all open source, under the MIT license.
+
+90
+00:04:40,920 --> 00:04:41,703
+Diviso.
+
+91
+00:04:41,713 --> 00:04:45,423
+Exact splits, scheduled payouts, and an onchain keeper.
+
+92
+00:04:45,433 --> 00:04:47,802
+Try it now on QDay Aevum testnet,
+
+93
+00:04:47,812 --> 00:04:51,000
+with free test tokens from the QDay faucet.
