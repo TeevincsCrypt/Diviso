@@ -183,9 +183,10 @@ wallet's private key as a **GitHub secret**: encrypted, never shown again, never
 6. Click **keeper** (left) → **Run workflow** → tick **Only report what is due** → **Run workflow**. Open the run
    after ~30 s: it should be green and say `… · wallet 0x<keeper> · DRY RUN` and `0 schedule(s), 0 with a payment due.`
 
-From now on it runs by itself. **GitHub's 5-minute schedule is best effort:** runs often start 10–20 minutes
-late, and scheduled workflows pause after 60 days without activity in the repo. That's why anyone can also press
-**Pay now** on a due payment, and why `docs/KEEPER.md` describes an optional cron-job.org trigger.
+**GitHub's 5-minute schedule is best effort.** On this repo it has fired only every 6–9 hours. For on-time
+payments, either run the keeper by hand with **watch_minutes** (it stays up to 60 minutes and releases each payment
+within about 15 s of its due time), or trigger it every 5 minutes from cron-job.org (`docs/KEEPER.md`). Anyone can
+also press **Pay now** on a due payment.
 
 ---
 
@@ -210,9 +211,9 @@ MetaMask account or a friend's address all work. You can't pay the token or the 
 2. **First payment**: about **10 minutes from now** (it's your local time; the page shows your time zone).
    **Repeat**: Weekly. **Number of payments**: 2. The page shows the deposit: 1 tUSD8.
 3. **Review** → tick → **Deposit 1 tUSD8 and schedule** → sign the permit → confirm. You land on `/s/1`.
-4. Wait until the first payment time passes. The keeper releases it on its next run. To see it right away:
-   GitHub → **Actions** → **keeper** → **Run workflow** (leave dry run **unticked**) → **Run workflow**. The run log says
-   `Executed schedule #1: tx 0x… (block …)`.
+4. **Before** the due time: GitHub → **Actions** → **keeper** → **Run workflow** → leave **dry run unticked** and
+   **watch_minutes** at `30` → **Run workflow**. Don't press Pay now yourself. Within about 15 s of the due time
+   the run log says `Executed schedule #N: tx 0x… (block …)`.
 5. Refresh `/s/1`: payment 1 shows **Paid … by 0x… [Diviso Keeper · ERC-8004 agent #N]** with the transaction link.
    Save that hash. (Payment 2 goes out a week later the same way, or cancel the schedule to get it back.)
 

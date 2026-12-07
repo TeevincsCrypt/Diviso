@@ -1,7 +1,8 @@
 /**
  * Diviso Keeper: releases due scheduled payments on DivisoScheduler.
  *
- * Runs once and exits (GitHub Actions calls it every 5 minutes). It is an ERC-8004 agent: its wallet is the
+ * Runs one pass and exits, or with WATCH_MINUTES keeps checking every INTERVAL_SECONDS and releases each payment
+ * within seconds of its due time. It is an ERC-8004 agent: its wallet is the
  * agentWallet of the "Diviso Keeper" identity. It has NO special permissions: DivisoScheduler.execute(id) is
  * permissionless and can only pay a due payment to the schedule's own recipients.
  *
@@ -12,6 +13,8 @@
  *   EXPECTED_CHAIN_ID         optional, default 44005 (use 440050 for a local fork test)
  *   DRY_RUN=1                 only report what is due; send nothing.
  *   MAX_EXECUTIONS            optional cap per run, default 25.
+ *   WATCH_MINUTES             optional, 0-60, default 0 (one pass). Keep watching this long.
+ *   INTERVAL_SECONDS          optional, 5-300, default 15. Time between checks while watching.
  */
 import { appendFileSync } from "node:fs";
 import { createPublicClient, createWalletClient, formatEther, http, type Address, type Hex, type PublicClient } from "viem";
@@ -89,66 +92,118 @@ async function main() {
     if (bal < 10n ** 16n) log("⚠ Keeper gas balance is below 0.01 tQDAY. Top it up at faucet.qday.info.");
   }
 
-  // 3. What's due? (contract views, batched through Multicall3 when present)
-  const count = (await client.readContract({ address: scheduler, abi, functionName: "scheduleCount" })) as bigint;
+  const watchMin = clampInt(env.WATCH_MINUTES, 0, 60, 0);
+  const intervalS = clampInt(env.INTERVAL_SECONDS, 5, 300, 15);
   const multicall = (await client.getCode({ address: MULTICALL3 })) !== undefined;
-  let due = await dueIds(client, scheduler, count, multicall);
-  log(`${count} schedule(s), ${due.length} with a payment due.`);
-  if (due.length === 0) {
-    summary.push("Nothing due. ✓");
-    writeSummary();
-    return;
-  }
+
+  // Dry run: report once, send nothing.
   if (dryRun || !account) {
+    const count = (await client.readContract({ address: scheduler, abi, functionName: "scheduleCount" })) as bigint;
+    const due = await dueIds(client, scheduler, count, multicall);
+    log(`${count} schedule(s), ${due.length} with a payment due.`);
     for (const id of due) log(`Due: schedule #${id}`);
-    summary.push(`Due (not sent, dry run): ${due.map((id) => `#${id}`).join(", ")}`);
+    summary.push(due.length ? `Due (not sent, dry run): ${due.map((id) => `#${id}`).join(", ")}` : "Nothing due. ✓");
     writeSummary();
     return;
   }
 
-  // 4. Release. One payment per execute(); a schedule that missed several stays due, so loop until it isn't.
   const wallet = createWalletClient({ account, chain, transport: http(rpc, { retryCount: 3, timeout: 20_000 }) });
-  summary.push("| Schedule | Payment | Transaction | Block |", "|---|---|---|---|");
+  const failed = new Set<bigint>(); // a schedule that failed once is not retried in this run
+  const rows: string[] = [];
   let sent = 0;
-  let errors = 0;
-  while (due.length > 0 && sent < max) {
-    for (const id of due) {
-      if (sent >= max) break;
-      try {
-        const { request } = await client.simulateContract({ address: scheduler, abi, functionName: "execute", args: [id], account });
-        const gasPrice = await client.getGasPrice();
-        let hash: Hex | undefined;
-        for (let attempt = 0; ; attempt++) {
-          try {
-            hash = await wallet.writeContract({ ...(request as object), account, chain, type: "legacy", gasPrice } as never);
-            break;
-          } catch (e) {
-            if (attempt >= 2) throw e;
-            await sleep(1500 * 2 ** attempt);
+
+  // 3 + 4. Find what's due and release it. One payment per execute(); a schedule that missed several stays due,
+  // so check again until nothing is left.
+  async function pass(): Promise<bigint> {
+    const count = (await client.readContract({ address: scheduler, abi, functionName: "scheduleCount" })) as bigint;
+    let due = (await dueIds(client, scheduler, count, multicall)).filter((id) => !failed.has(id));
+    while (due.length > 0 && sent < max) {
+      for (const id of due) {
+        if (sent >= max) break;
+        try {
+          const { request } = await client.simulateContract({ address: scheduler, abi, functionName: "execute", args: [id], account });
+          const gasPrice = await client.getGasPrice();
+          let hash: Hex | undefined;
+          for (let attempt = 0; ; attempt++) {
+            try {
+              hash = await wallet.writeContract({ ...(request as object), account, chain, type: "legacy", gasPrice } as never);
+              break;
+            } catch (e) {
+              if (attempt >= 2) throw e;
+              await sleep(1500 * 2 ** attempt);
+            }
+          }
+          const receipt = await client.waitForTransactionReceipt({ hash: hash!, timeout: 90_000, pollingInterval: 1_500 });
+          if (receipt.status !== "success") throw new Error(`transaction ${hash} reverted`);
+          const view = (await client.readContract({ address: scheduler, abi, functionName: "getSchedule", args: [id] })) as { paidCount: bigint; dueTimes: readonly bigint[] };
+          log(`Executed schedule #${id}: tx ${hash} (block ${receipt.blockNumber}) · payment ${view.paidCount}/${view.dueTimes.length}`);
+          rows.push(`| #${id} | ${view.paidCount}/${view.dueTimes.length} | [${hash!.slice(0, 10)}…](${explorerTx(chainId, hash!)}) | ${receipt.blockNumber} |`);
+          sent++;
+        } catch (e) {
+          const msg = errMsg(e);
+          // Someone else (the payer, a recipient) may have released it first: that's fine, not an error.
+          if (/PaymentNotDue|ScheduleIsComplete|ScheduleIsCancelled/.test(msg)) log(`Schedule #${id}: no longer due (${msg}). Skipped.`);
+          else {
+            failed.add(id);
+            log(`✗ Schedule #${id}: ${msg}`);
+            rows.push(`| #${id} | failed | ${scrub(msg, [secret])} | |`);
           }
         }
-        const receipt = await client.waitForTransactionReceipt({ hash: hash!, timeout: 90_000, pollingInterval: 1_500 });
-        if (receipt.status !== "success") throw new Error(`transaction ${hash} reverted`);
-        const view = (await client.readContract({ address: scheduler, abi, functionName: "getSchedule", args: [id] })) as { paidCount: bigint; dueTimes: readonly bigint[] };
-        log(`Executed schedule #${id}: tx ${hash} (block ${receipt.blockNumber}) · payment ${view.paidCount}/${view.dueTimes.length}`);
-        summary.push(`| #${id} | ${view.paidCount}/${view.dueTimes.length} | [${hash!.slice(0, 10)}…](${explorerTx(chainId, hash!)}) | ${receipt.blockNumber} |`);
-        sent++;
-      } catch (e) {
-        const msg = e instanceof Error ? (e as { shortMessage?: string }).shortMessage ?? e.message : String(e);
-        // Someone else (the payer, a recipient) may have released it first: that's fine, not an error.
-        if (/PaymentNotDue|ScheduleIsComplete|ScheduleIsCancelled/.test(msg)) log(`Schedule #${id}: no longer due (${msg.split("\n")[0]}). Skipped.`);
-        else {
-          errors++;
-          log(`✗ Schedule #${id}: ${msg.split("\n")[0]}`);
-          summary.push(`| #${id} | failed | ${scrub(msg.split("\n")[0], [secret])} | |`);
-        }
       }
+      due = (await dueIds(client, scheduler, count, multicall)).filter((id) => !failed.has(id));
     }
-    due = errors > 0 ? [] : await dueIds(client, scheduler, count, multicall);
+    return count;
   }
-  log(`Done: ${sent} payment(s) released, ${errors} error(s).`);
+
+  const deadline = Date.now() + watchMin * 60_000;
+  if (watchMin > 0) log(`Watching for ${watchMin} min, checking every ${intervalS} s.`);
+  let passes = 0;
+  let lastNote = "";
+  for (;;) {
+    try {
+      const count = await pass();
+      passes++;
+      const note = `${count} schedule(s), next payment ${await nextDueNote(client, scheduler, count, multicall)}.`;
+      if (note !== lastNote) log(note);
+      lastNote = note;
+    } catch (e) {
+      // A network hiccup while watching is retried on the next check; in a single pass it fails the run.
+      if (watchMin === 0) throw e;
+      log(`⚠ Check failed (${errMsg(e)}); trying again in ${intervalS} s.`);
+    }
+    if (sent >= max || Date.now() + intervalS * 1000 > deadline) break;
+    await sleep(intervalS * 1000);
+  }
+
+  log(`Done: ${passes} check(s), ${sent} payment(s) released, ${failed.size} error(s).`);
+  if (rows.length) summary.push("| Schedule | Payment | Transaction | Block |", "|---|---|---|---|", ...rows);
+  else summary.push(`Nothing due${watchMin ? ` in ${watchMin} min of watching` : ""}. ✓`);
   writeSummary();
-  if (errors > 0) process.exit(1);
+  if (failed.size > 0) process.exit(1);
 }
 
-main().catch((e) => fail(e instanceof Error ? (e as { shortMessage?: string }).shortMessage ?? e.message : String(e)));
+function clampInt(v: string | undefined, lo: number, hi: number, dflt: number): number {
+  const n = Math.floor(Number(v?.trim() || dflt));
+  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
+}
+
+function errMsg(e: unknown): string {
+  const m = e instanceof Error ? (e as { shortMessage?: string }).shortMessage ?? e.message : String(e);
+  return m.split("\n")[0];
+}
+
+/** "due now", "at 2026-12-07 14:30:00 UTC", or "none scheduled" (soonest unpaid payment of any open schedule). */
+async function nextDueNote(client: PublicClient, scheduler: Address, count: bigint, multicall: boolean): Promise<string> {
+  const ids = Array.from({ length: Number(count) }, (_, i) => BigInt(i + 1));
+  if (ids.length === 0) return "none scheduled";
+  const times = (multicall
+    ? await client.multicall({ multicallAddress: MULTICALL3, contracts: ids.map((id) => ({ address: scheduler, abi, functionName: "nextDueTime", args: [id] })), allowFailure: false })
+    : await Promise.all(ids.map((id) => client.readContract({ address: scheduler, abi, functionName: "nextDueTime", args: [id] })))) as bigint[];
+  const open = times.filter((t) => t > 0n);
+  if (open.length === 0) return "none scheduled";
+  const soonest = open.reduce((a, b) => (b < a ? b : a));
+  const at = new Date(Number(soonest) * 1000).toISOString().replace("T", " ").replace(/\.\d+Z$/, " UTC");
+  return soonest * 1000n <= BigInt(Date.now()) ? `due since ${at}` : `at ${at}`;
+}
+
+main().catch((e) => fail(errMsg(e)));

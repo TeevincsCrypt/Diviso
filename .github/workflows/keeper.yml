@@ -5,9 +5,12 @@
 #              RPC_URL              optional; defaults to https://rpc-test.qday.info
 #   Variables: DIVISO_SCHEDULER_ADDRESS   printed by the app's /deploy page
 #
-# GitHub runs scheduled workflows on a best-effort basis: "every 5 minutes" is often 10-20 minutes in practice,
-# and schedules pause after 60 days without repository activity. Anyone can also release a due payment from the
-# app, and docs/KEEPER.md shows how to trigger this workflow more reliably from cron-job.org.
+# GitHub runs scheduled workflows on a best-effort basis: on this repository "every 5 minutes" has meant every few
+# HOURS. For payments on time:
+#   - Run it by hand (Actions → keeper → Run workflow) with "watch_minutes": it stays up that long and releases each
+#     payment within about 15 seconds of its due time.
+#   - Or trigger it every 5 minutes from cron-job.org (docs/KEEPER.md).
+# Anyone can also release a due payment from the app.
 name: keeper
 
 on:
@@ -19,6 +22,10 @@ on:
         description: "Only report what is due; send nothing"
         type: boolean
         default: false
+      watch_minutes:
+        description: "Keep watching this many minutes (0-60) and release each payment as soon as it is due"
+        type: number
+        default: 30
 
 permissions:
   contents: read
@@ -33,7 +40,7 @@ jobs:
     # not as failures. A manual run always goes ahead, so a missing setting is reported clearly.
     if: ${{ github.event_name == 'workflow_dispatch' || vars.DIVISO_SCHEDULER_ADDRESS != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 70
     defaults:
       run:
         working-directory: scripts
@@ -51,4 +58,6 @@ jobs:
           RPC_URL: ${{ secrets.RPC_URL }}
           DIVISO_SCHEDULER_ADDRESS: ${{ vars.DIVISO_SCHEDULER_ADDRESS }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          WATCH_MINUTES: ${{ inputs.watch_minutes || 0 }}
+          INTERVAL_SECONDS: "15"
         run: bun keeper.ts
