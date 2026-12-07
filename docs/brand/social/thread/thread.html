@@ -1,0 +1,118 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Manrope;src:url(/home/user/Diviso/docs/brand/social/fonts/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:Inter;src:url(/home/user/Diviso/docs/brand/social/fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:900px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:#F4E8EC;
+ background:radial-gradient(1000px 620px at 12% 0%,rgba(140,34,74,.55),transparent 70%),linear-gradient(180deg,#3a0b1f,#1b060e);position:relative}
+.top{position:absolute;left:80px;right:80px;top:56px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:14px;font-family:Manrope;font-weight:800;font-size:34px}
+.brand svg{width:44px;height:44px}
+.count{font-weight:700;font-size:22px;padding:10px 20px;border-radius:999px;background:rgba(255,255,255,.09);letter-spacing:.04em}
+.bottom{position:absolute;left:80px;right:80px;bottom:52px;display:flex;justify-content:space-between;font-size:21px;color:rgba(244,232,236,.7);font-weight:500}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#4ade80;margin-right:10px;vertical-align:1px}
+.text{position:absolute;left:80px;top:170px;width:600px}
+.eyebrow{font-weight:700;font-size:20px;letter-spacing:.16em;text-transform:uppercase;color:#E9A9BE;margin-bottom:22px}
+h1{font-family:Manrope;font-weight:800;font-size:68px;line-height:1.02;letter-spacing:-.025em;color:#fff}
+h1 em{font-style:normal;color:#F2A7C0}
+p.sub{margin-top:26px;font-size:25px;line-height:1.45;color:rgba(244,232,236,.82);font-weight:500}
+.shot{position:absolute;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 40px 90px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;padding:12px 20px;border-radius:14px;background:#24091a;border-left:6px solid #4ade80;font-weight:600;font-size:20px;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,.4)}
+.big{font-family:Manrope;font-weight:800;font-size:180px;line-height:.9;letter-spacing:-.04em;color:#F2A7C0}
+.grid{position:absolute;left:740px;top:170px;width:780px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tile{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:26px 26px 24px}
+.tile b{display:flex;align-items:center;gap:12px;font-family:Manrope;font-size:27px;font-weight:800;color:#fff}
+.tile span{display:block;margin-top:10px;font-size:19px;line-height:1.4;color:rgba(244,232,236,.75)}
+.ck{width:30px;height:30px;border-radius:50%;background:#4ade80;display:inline-grid;place-items:center;flex:none}
+.ck svg{width:18px;height:18px}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.url{display:inline-block;margin-top:34px;padding:20px 40px;border-radius:999px;background:#7a1a40;font-family:Manrope;font-weight:800;font-size:40px;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.slide{display:none}
+</style></head>
+<body>
+<div class="top"><div class="brand"><svg viewBox="0 0 512 512"><path fill="#F4E8EC" d="M11 503 V9 H306 C320.5 11 326 12 341.5 15 L428 79 C474 113 501 158 500 216 V304.5 C502 344 480 388 450 415 L338 488 C324 497 308 501 292 503 H56.5 C42 499 38.5 500.5 42.5 487.5 L116 413 C137 402 142 398 166 397 H298 C345 396 386 355 387.5 309.5 V204.5 C382 159.5 350 125.5 309 121 H43.5 L108 167 V402.5Z"/></svg>Diviso</div><div class="count" id="count"></div></div>
+
+<!-- 1 -->
+<section class="slide" data-n="1">
+ <div class="text"><div class="eyebrow">Introducing Diviso</div>
+  <h1>Pay everyone.<br><em>In one move.</em></h1>
+  <p class="sub">Split one payment between up to 50 people in a single transaction on QDay Aevum.</p></div>
+ <div class="shot" style="left:720px;top:200px;width:800px;height:364px"><img src="shots/landing.png"></div>
+ <div class="tag" style="left:750px;top:600px">Live at usediviso.vercel.app · QDay Aevum testnet</div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-n="2">
+ <div class="text"><div class="eyebrow">Pay now</div>
+  <h1>Every amount,<br><em>before you sign.</em></h1>
+  <p class="sub">Up to 50 recipients. Exact shares. One atomic transaction: everyone gets paid, or nobody does.</p></div>
+ <div class="shot" style="left:740px;top:220px;width:780px;height:355px"><img src="shots/review.png" style="object-position:0 0"></div>
+ <div class="tag" style="left:770px;top:610px">You approve exactly 1 tUSD8. Never unlimited.</div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-n="3">
+ <div class="text"><div class="eyebrow">Real and checkable</div>
+  <h1>4 people paid.<br><em>1 transaction.</em></h1>
+  <p class="sub">"December Salary": 1 tUSD8 split 0.25 each. Every payout gets a shareable receipt, and it's all on the Aevum explorer.</p></div>
+ <div class="shot" style="left:740px;top:160px;width:640px;height:300px"><img src="shots/receipt.png" style="object-position:0 0"></div>
+ <div class="shot" style="left:860px;top:400px;width:660px;height:300px;background:#111"><img src="shots/explorer.png" style="object-position:0 100%"></div>
+ <div class="tag" style="left:740px;top:740px">Tx 0xbba328cb…7d41b5 · block 5,107,365 · Success</div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-n="4">
+ <div class="text"><div class="eyebrow">Scheduled payouts</div>
+  <h1>Payroll that<br><em>pays itself.</em></h1>
+  <p class="sub">Deposit once, pick the dates (up to 24 payments). Funds can only go to the people you chose. Cancel any time to get the unpaid part back.</p></div>
+ <div class="shot" style="left:740px;top:220px;width:780px;height:354px"><img src="shots/schedule.png" style="object-position:0 0"></div>
+ <div class="tag" style="left:770px;top:610px">Schedule #3 · due 12:24:00 UTC · 0.4 tUSD8 to 4 people</div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-n="5">
+ <div class="text"><div class="eyebrow">The Diviso Keeper</div>
+  <div class="big">16s</div>
+  <h1 style="font-size:52px;margin-top:18px">after it was due.<br><em>Nobody clicked.</em></h1>
+  <p class="sub" style="font-size:23px">An ERC-8004 agent on Aevum releases due payments. No special powers: anyone could press the same button.</p></div>
+ <div class="shot" style="left:740px;top:220px;width:780px;height:354px"><img src="shots/keeper.png" style="object-position:0 100%"></div>
+ <div class="tag" style="left:770px;top:610px">Released 12:24:16 UTC · tx 0x3742dd79…d747a8 · agent #0</div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-n="6">
+ <div class="text" style="width:580px"><div class="eyebrow">Safety</div>
+  <h1>Built to be trusted<br><em>with payroll.</em></h1>
+  <p class="sub">Small contracts with one job each. Everything you see in the app is read live from Aevum.</p></div>
+ <div class="grid">
+  <div class="tile"><b><i class="ck"></i>No admin keys</b><span>No owner, no fees, not upgradeable.</span></div>
+  <div class="tile"><b><i class="ck"></i>Exact approvals</b><span>Sign for the exact total. Never an unlimited allowance.</span></div>
+  <div class="tile"><b><i class="ck"></i>All or nothing</b><span>No half-finished payroll. Ever.</span></div>
+  <div class="tile"><b><i class="ck"></i>Keeper can't steal</b><span>It can only release a due payment to your recipients.</span></div>
+  <div class="tile"><b><i class="ck"></i>Verifiable agent</b><span>Keeper identity, record and ratings live onchain (ERC-8004).</span></div>
+  <div class="tile"><b><i class="ck"></i>Open source</b><span>MIT licensed. Built on the Aevum Starter Kit.</span></div>
+ </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-n="7">
+ <div class="center">
+  <div class="eyebrow" style="margin-bottom:26px">That's a wrap</div>
+  <div style="font-family:Manrope;font-weight:800;font-size:128px;letter-spacing:-.035em;line-height:1;color:#fff">End of thread.</div>
+  <p class="sub" style="font-size:30px;margin-top:28px">Thanks for reading. Try Diviso on Aevum testnet:</p>
+  <div class="url">usediviso.vercel.app</div>
+  <p class="sub" style="font-size:22px;margin-top:30px;color:rgba(244,232,236,.6)">Follow for the mainnet launch · Pay everyone. In one move.</p>
+ </div>
+</section>
+
+<div class="bottom"><div>usediviso.vercel.app</div><div><span class="dot"></span>Live on QDay Aevum testnet</div></div>
+<script>
+const n = Number(location.hash.slice(1) || 1);
+document.querySelector(`.slide[data-n="${n}"]`).style.display = "block";
+document.getElementById("count").textContent = n === 7 ? "7/7 · Fin" : `${n}/7`;
+document.querySelectorAll(".ck").forEach(e => e.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="#14351f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+</script>
+</body></html>
