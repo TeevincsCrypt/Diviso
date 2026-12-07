@@ -1,7 +1,7 @@
 # Aevum testnet proof
 
-**Status (7 Dec 2026): contracts deployed and checked on chain 44005.** The demo transactions below are still to
-come. This page lists only transactions that have been checked on chain with `scripts/verify-txs.ts` (read-only);
+**Status (7 Dec 2026): contracts deployed and the Diviso Keeper registered, all checked on chain 44005.** The
+remaining demo transactions are still to come. This page lists only transactions that have been checked on chain with `scripts/verify-txs.ts` (read-only);
 a row stays empty until then.
 
 Wallets: payer / deployer `0x1bb2Bf0eD3f218E29039432F0494380f892AfCB0`, keeper `0xBcAF4B9516889e40Fae86D47FD1351a2bf4549Ea`.
@@ -31,7 +31,7 @@ Read back on chain after deployment (7 Dec 2026):
 
 | # | What | Tx | Signed by | Checked |
 |---|---|---|---|---|
-| 1 | Register Diviso Keeper (ERC-8004 agent #?) | – | keeper wallet | – |
+| 1 | Register Diviso Keeper (ERC-8004 agent #0), block 5095677 | [`0x22bc0f8e…ac7f20`](https://explorer-test.qday.info/tx/0x22bc0f8e75a72284fbac684c42a84aface52dbb2da85cbe9d083d9aeb0ac7f20) | keeper wallet | ✓ `Registered` agentId 0, owner = keeper, `agentWallet` = keeper, agentURI = https://usediviso.vercel.app/agents/diviso-keeper.json (served, lists agent #0) |
 | 2 | Pay now: 3+ recipients with permit (`distributeWithPermit`) | – | payer | – |
 | 3 | Create a schedule (`createScheduleWithPermit`) | – | payer | – |
 | 4 | Keeper releases a due payment (`execute`) | – | keeper wallet (GitHub Actions run link) | – |
