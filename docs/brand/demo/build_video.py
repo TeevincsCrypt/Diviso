@@ -283,7 +283,6 @@ def card(key, t, T):
         ab = ease((t - 2.4) / 0.6)
         url = pill("usediviso.vercel.app", font("manrope", 800, 44), (255, 255, 255, int(255 * ab)), (100, 21, 50, int(255 * ab)), padx=36, pady=18)
         lay.alpha_composite(url, ((W - url.width) // 2, 760))
-        ctext(d, 900, "Pay everyone. In one move.", font("manrope", 700, 40), ROSE, ab)
         ctext(d, 1010, "Testnet only · open source (MIT) · built on the Aevum Starter Kit (PQA Labs)", font("inter", 500, 22), CREAM, 0.6 * ab)
     im.alpha_composite(lay)
     return im
