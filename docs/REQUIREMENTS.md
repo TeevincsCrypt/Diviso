@@ -11,7 +11,7 @@ Status key: ✅ done in this repo · ⏳ needs the owner's wallet / accounts (st
 | Aevum integration: ERC-8004 | ✅ deployed · keeper registered as agent #0 · rated on chain | Identity + Reputation registries, keeper agent, ratings ([ERC8004.md](ERC8004.md)) |
 | Aevum integration: QDay assets/dapps | ✅ | tUSD8 (official test stablecoin, EIP-2612 permit), Multicall3, faucet links, explorer links |
 | Live deployment | ✅ | https://usediviso.vercel.app |
-| Demo video 3–5 min (top 5) | ✅ 2:16 demo · ⏳ 3–5 min cut if in the top 5 | [brand/demo](brand/demo/README.md), script in [DEMO_SCRIPT.md](DEMO_SCRIPT.md) |
+| Demo video 3–5 min (top 5) | ✅ 4:52 long cut (plus a 2:16 short cut) | [brand/demo](brand/demo/README.md): `diviso-demo-long-1080p.mp4` + captions |
 | Docs: problem, architecture, workflows, tech | ✅ | [README](../README.md), [ARCHITECTURE.md](ARCHITECTURE.md) (flowcharts), [KEEPER.md](KEEPER.md), [ERC8004.md](ERC8004.md) |
 | Verified source code | ✅ reproducible build · explorer verification unavailable | The Aevum explorer verifier is broken (per the starter kit), so the contracts build byte-for-byte reproducibly and `/deploy` + `verify-txs` compare deployed code with this repo ([TESTING.md](TESTING.md#reproducible-bytecode)). Link the exact commit in the submission. |
 | Code written during the build window (16 Nov–11 Dec) | ✅ | git history; third-party code listed in [NOTICE.md](../NOTICE.md) |
