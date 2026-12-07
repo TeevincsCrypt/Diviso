@@ -1,6 +1,6 @@
 # Aevum testnet proof
 
-**Status (7 Dec 2026): contracts deployed, the Diviso Keeper registered and the first Pay now done, all checked on chain 44005.** The
+**Status (7 Dec 2026): contracts deployed, the Diviso Keeper registered, a Pay now and a keeper-released schedule done, all checked on chain 44005.** The
 remaining demo transactions are still to come. This page lists only transactions that have been checked on chain with `scripts/verify-txs.ts` (read-only);
 a row stays empty until then.
 
@@ -34,11 +34,11 @@ Read back on chain after deployment (7 Dec 2026):
 | 1 | Register Diviso Keeper (ERC-8004 agent #0), block 5095677 | [`0x22bc0f8e…ac7f20`](https://explorer-test.qday.info/tx/0x22bc0f8e75a72284fbac684c42a84aface52dbb2da85cbe9d083d9aeb0ac7f20) | keeper wallet | ✓ `Registered` agentId 0, owner = keeper, `agentWallet` = keeper, agentURI = https://usediviso.vercel.app/agents/diviso-keeper.json (served, lists agent #0) |
 | 2a | Approve the DivisoDistributor for exactly 1 tUSD8, block 5107350 | [`0x1e12c603…ac5464`](https://explorer-test.qday.info/tx/0x1e12c60332494930457b3bd115aef4c1fda4397662d8e53846772b1961ac5464) | payer | ✓ `Approval` owner = payer, spender = DivisoDistributor, value 1000000 |
 | 2b | Pay now: "December Salary", 1 tUSD8 to 4 recipients in one transaction (`distribute`), block 5107365 | [`0xbba328cb…7d41b5`](https://explorer-test.qday.info/tx/0xbba328cb0496346bcdb118758255e19a0bb6731a8718058d9ea0ecc0647d41b5) | payer | ✓ `Distributed` id 1, 4 × 2500 bps, 4 `Transfer`s of 0.25 tUSD8 |
-| 3 | Create a schedule (`createScheduleWithPermit`) | – | payer | – |
-| 4 | Keeper releases a due payment (`execute`) | – | keeper wallet (GitHub Actions run link) | – |
+| 3 | Create schedule #2 "December Salary": 1 payment of 0.4 tUSD8 to 4 recipients, due 11:53:00 UTC, block 5108935 | [`0x30210af8…5881dc`](https://explorer-test.qday.info/tx/0x30210af84b1c021590b126745d225bc3cfa7db92a3c8a4435adb1b7c435881dc) | payer | ✓ `ScheduleCreated` id 2, deposit `Transfer` of 0.4 tUSD8 into the DivisoScheduler |
+| 4 | Diviso Keeper releases schedule #2 (`execute`), 12:07:24 UTC, block 5109898 | [`0x55c469ac…d1a2bd`](https://explorer-test.qday.info/tx/0x55c469ac2231ae9d7d7cb94535746d88784300d8f4ac93dd484a5724f6d1a2bd) | keeper wallet, [GitHub Actions run](https://github.com/TeevincsCrypt/Diviso/actions/runs/47816769223) | ✓ legacy tx, `ScheduledPaymentExecuted` id 2, executor = keeper (agent #0), 4 `Transfer`s of 0.1 tUSD8 |
 | 5 | Payer rates the keeper (`giveFeedback`) | – | payer | – |
 
-Rows 2a and 2b went out as type-2 (EIP-1559) transactions although the app asks the wallet for legacy ones: the
+Rows 2a, 2b and 3 went out as type-2 (EIP-1559) transactions although the app asks the wallet for legacy ones: the
 wallet most likely chose the type, and Aevum accepted both. The keeper signs its own transactions and sends legacy ones.
 
 ## How to check any row yourself
