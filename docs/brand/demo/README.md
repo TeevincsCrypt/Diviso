@@ -1,6 +1,6 @@
 # Diviso product demo
 
-`diviso-demo-1080p.mp4`: about 2:16, 1920×1080, 30 fps, H.264 + AAC. `diviso-demo.en.srt`: the same captions as a
+`diviso-demo-1080p.mp4`: 2:16, 1920×1080, 30 fps, H.264 + AAC. `diviso-demo.en.srt`: the same captions as a
 separate file, for YouTube or X uploads.
 
 ## What it shows
