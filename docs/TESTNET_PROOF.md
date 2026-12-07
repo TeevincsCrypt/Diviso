@@ -1,6 +1,6 @@
 # Aevum testnet proof
 
-**Status (7 Dec 2026): contracts deployed and the Diviso Keeper registered, all checked on chain 44005.** The
+**Status (7 Dec 2026): contracts deployed, the Diviso Keeper registered and the first Pay now done, all checked on chain 44005.** The
 remaining demo transactions are still to come. This page lists only transactions that have been checked on chain with `scripts/verify-txs.ts` (read-only);
 a row stays empty until then.
 
@@ -32,10 +32,14 @@ Read back on chain after deployment (7 Dec 2026):
 | # | What | Tx | Signed by | Checked |
 |---|---|---|---|---|
 | 1 | Register Diviso Keeper (ERC-8004 agent #0), block 5095677 | [`0x22bc0f8e…ac7f20`](https://explorer-test.qday.info/tx/0x22bc0f8e75a72284fbac684c42a84aface52dbb2da85cbe9d083d9aeb0ac7f20) | keeper wallet | ✓ `Registered` agentId 0, owner = keeper, `agentWallet` = keeper, agentURI = https://usediviso.vercel.app/agents/diviso-keeper.json (served, lists agent #0) |
-| 2 | Pay now: 3+ recipients with permit (`distributeWithPermit`) | – | payer | – |
+| 2a | Approve the DivisoDistributor for exactly 1 tUSD8, block 5107350 | [`0x1e12c603…ac5464`](https://explorer-test.qday.info/tx/0x1e12c60332494930457b3bd115aef4c1fda4397662d8e53846772b1961ac5464) | payer | ✓ `Approval` owner = payer, spender = DivisoDistributor, value 1000000 |
+| 2b | Pay now: "December Salary", 1 tUSD8 to 4 recipients in one transaction (`distribute`), block 5107365 | [`0xbba328cb…7d41b5`](https://explorer-test.qday.info/tx/0xbba328cb0496346bcdb118758255e19a0bb6731a8718058d9ea0ecc0647d41b5) | payer | ✓ `Distributed` id 1, 4 × 2500 bps, 4 `Transfer`s of 0.25 tUSD8 |
 | 3 | Create a schedule (`createScheduleWithPermit`) | – | payer | – |
 | 4 | Keeper releases a due payment (`execute`) | – | keeper wallet (GitHub Actions run link) | – |
 | 5 | Payer rates the keeper (`giveFeedback`) | – | payer | – |
+
+Rows 2a and 2b went out as type-2 (EIP-1559) transactions although the app asks the wallet for legacy ones: the
+wallet most likely chose the type, and Aevum accepted both. The keeper signs its own transactions and sends legacy ones.
 
 ## How to check any row yourself
 
