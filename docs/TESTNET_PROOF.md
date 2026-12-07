@@ -1,18 +1,31 @@
 # Aevum testnet proof
 
-**Status: nothing has been deployed to Aevum testnet yet.** Deployment needs the project owner's wallet (see
-[DEPLOYMENT.md](DEPLOYMENT.md)). This page lists only transactions that have been checked on chain 44005 with
-`scripts/verify-txs.ts`. Until then, every row is empty on purpose.
+**Status (7 Dec 2026): contracts deployed and checked on chain 44005.** The demo transactions below are still to
+come. This page lists only transactions that have been checked on chain with `scripts/verify-txs.ts` (read-only);
+a row stays empty until then.
+
+Wallets: payer / deployer `0x1bb2Bf0eD3f218E29039432F0494380f892AfCB0`, keeper `0xBcAF4B9516889e40Fae86D47FD1351a2bf4549Ea`.
 
 ## Contracts
 
 | Contract | Address | Deploy tx | Block | Runtime code = this repo's artifact |
 |---|---|---|---|---|
-| DivisoDistributor | – | – | – | – |
-| DivisoScheduler | – | – | – | – |
-| ERC8004RegistryDeployer | – | – | – | – |
-| ERC-8004 Identity Registry (proxy) | – | (same tx) | – | – |
-| ERC-8004 Reputation Registry (proxy) | – | (same tx) | – | – |
+| DivisoDistributor | [`0x0dD97a8C7Dc1F143f682BD5c306BF00efc9396B9`](https://explorer-test.qday.info/address/0x0dD97a8C7Dc1F143f682BD5c306BF00efc9396B9) | [`0x43729d45…fa1ce8`](https://explorer-test.qday.info/tx/0x43729d45ea03580ca2da365a261d4f8603076fdf63456a150df08de281fa1ce8) | 5093735 | ✓ |
+| DivisoScheduler | [`0x2B11046150CdC42A94C13B897bE3832265bD9f47`](https://explorer-test.qday.info/address/0x2B11046150CdC42A94C13B897bE3832265bD9f47) | [`0xa1ed7b26…095996`](https://explorer-test.qday.info/tx/0xa1ed7b26fa6ca193a0890a690fb9bb1f8736c75001c7fcc734ffbe3dcb095996) | 5093776 | ✓ |
+| ERC8004RegistryDeployer | [`0x09e152351C1Fb24D86b34b7FE09C4F89cAB4639f`](https://explorer-test.qday.info/address/0x09e152351C1Fb24D86b34b7FE09C4F89cAB4639f) | [`0x301f298d…1db423`](https://explorer-test.qday.info/tx/0x301f298d4e4440ff9db39bcd7b16422de480e588c460e93683d8d9957f1db423) | 5093818 | ✓ |
+| ERC-8004 Identity Registry (proxy) | [`0x8506DF38bFD896Ae18D225CFF207aF1e7EDFb268`](https://explorer-test.qday.info/address/0x8506DF38bFD896Ae18D225CFF207aF1e7EDFb268) | (same tx) | 5093818 | implementation `0x5c49D54193fc584D705185b1DfC4d163f9E86E14` |
+| ERC-8004 Reputation Registry (proxy) | [`0xA5E168f9b16c75BC9B71c8e8026340C8dE3722A2`](https://explorer-test.qday.info/address/0xA5E168f9b16c75BC9B71c8e8026340C8dE3722A2) | (same tx) | 5093818 | implementation `0x9690f159c77dD7Fc727dEb9310003FEBEdEfEcb0` |
+
+All three deployments: status success, chain id 44005, legacy (type 0) transactions, sent by the payer wallet.
+Gas used: 1,122,125 / 2,252,077 / 6,565,648.
+
+Read back on chain after deployment (7 Dec 2026):
+
+- `DivisoDistributor.token()` and `DivisoScheduler.token()` = tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483`;
+  `MAX_RECIPIENTS()` = 50, `MAX_PAYMENTS()` = 24.
+- Identity Registry: `owner()` = payer wallet, `name()` = "AgentIdentity", `getVersion()` = "2.0.0".
+- Reputation Registry: `owner()` = payer wallet, `getIdentityRegistry()` = the Identity Registry above.
+- Both proxies' EIP-1967 implementation slots hold the implementations named in the `RegistriesDeployed` event.
 
 ## Transactions
 

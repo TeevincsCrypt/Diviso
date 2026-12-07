@@ -8,9 +8,8 @@ on **QDay Aevum testnet** (chain `44005`), either now or on a schedule. Schedule
 
 > **Status (5 Dec 2026):** contracts, web app, keeper, tests and docs are done and pass locally and in CI. The full
 > flow has run end to end in a browser against a local fork of Aevum ([TESTING.md](docs/TESTING.md)).
-> **Nothing is deployed to Aevum testnet yet:** that needs the owner's wallet, step by step in
-> [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Addresses and transaction hashes will appear in
-> [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md) only after they've been checked on chain.
+> **Contracts are deployed on Aevum testnet (7 Dec 2026)** and checked on chain: addresses below, proof in
+> [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md). Demo transactions are being added there as they happen.
 
 | Pay now | Released by the keeper | Deploy from the browser |
 |---|---|---|
@@ -61,9 +60,16 @@ Network facts were checked against the [aevum-starter-kit](https://github.com/qd
 live RPC: chain id 44005, RPC `https://rpc-test.qday.info`, explorer https://explorer-test.qday.info, tQDAY gas at
 1 gwei, 30M block gas limit, ~1 s blocks, faucet https://faucet.qday.info.
 
-## Deployed addresses
+## Deployed addresses (Aevum testnet, chain 44005)
 
-Not deployed yet. See [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md).
+| Contract | Address |
+|---|---|
+| DivisoDistributor | [`0x0dD97a8C7Dc1F143f682BD5c306BF00efc9396B9`](https://explorer-test.qday.info/address/0x0dD97a8C7Dc1F143f682BD5c306BF00efc9396B9) |
+| DivisoScheduler | [`0x2B11046150CdC42A94C13B897bE3832265bD9f47`](https://explorer-test.qday.info/address/0x2B11046150CdC42A94C13B897bE3832265bD9f47) |
+| ERC-8004 Identity Registry | [`0x8506DF38bFD896Ae18D225CFF207aF1e7EDFb268`](https://explorer-test.qday.info/address/0x8506DF38bFD896Ae18D225CFF207aF1e7EDFb268) |
+| ERC-8004 Reputation Registry | [`0xA5E168f9b16c75BC9B71c8e8026340C8dE3722A2`](https://explorer-test.qday.info/address/0xA5E168f9b16c75BC9B71c8e8026340C8dE3722A2) |
+
+Deployment transactions and on-chain checks: [docs/TESTNET_PROOF.md](docs/TESTNET_PROOF.md).
 
 Bytecode is reproducible (no metadata hash), so anyone can rebuild it and compare with what's deployed. Creation
 bytecode keccak256 for this commit:

@@ -22,16 +22,22 @@ const ABIS: [string, Abi][] = [
 ];
 
 function decode(log: Log): string {
+  // Several contracts share event signatures (Initialized, Upgraded, OwnershipTransferred...). Only name the contract
+  // when exactly one ABI has the event; otherwise label it by the address that emitted it.
+  const hits: { name: string; event: string; args: string }[] = [];
   for (const [name, abi] of ABIS) {
     try {
       const ev = decodeEventLog({ abi, data: log.data, topics: log.topics });
       const args = JSON.stringify(ev.args, (_k, v) => (typeof v === "bigint" ? v.toString() : v));
-      return `${name}.${ev.eventName} ${args}`;
+      hits.push({ name, event: ev.eventName ?? "?", args });
     } catch {
-      /* try next */
+      /* not this ABI */
     }
   }
-  return `unknown event ${log.topics[0]?.slice(0, 10)}… at ${log.address}`;
+  if (hits.length === 0) return `unknown event ${log.topics[0]?.slice(0, 10)}… at ${log.address}`;
+  const owners = [...new Set(hits.map((h) => h.name))];
+  const who = owners.length === 1 ? owners[0] : `[${log.address}]`;
+  return `${who}.${hits[0].event} ${hits[0].args}`;
 }
 
 async function main() {
